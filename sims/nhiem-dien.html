@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ba cách nhiễm điện – thí nghiệm ảo</title><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"><style>
+*{box-sizing:border-box;min-width:0}
+body{margin:0;font:15px/1.45 Inter,"Segoe UI",Arial,sans-serif;color:#0f1e3d;background:radial-gradient(at 0% 0%,#ffe4f1,transparent 45%),radial-gradient(at 100% 0%,#dbeafe,transparent 45%),#f5f7fd;min-height:100vh}
+.wrap{max-width:1180px;margin:0 auto;padding:10px 12px;display:grid;gap:8px}
+.top{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.tabs{display:flex;gap:6px;background:#fff;border:1px solid #dbe3f1;border-radius:16px;padding:4px;box-shadow:0 3px 0 #dfe6f3}
+.tab{border:0;background:none;border-radius:12px;padding:8px 14px;font:800 14px Inter,Arial;color:#475569;cursor:pointer;display:flex;gap:6px;align-items:center;white-space:nowrap}
+.tab i{flex:none;font-style:normal;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:12px}
+.tab.on{color:#fff}
+.tab[data-m=rub] i,.tab[data-m=rub].on{background:#ec4899}
+.tab[data-m=con] i,.tab[data-m=con].on{background:#2563eb}
+.tab[data-m=ind] i,.tab[data-m=ind].on{background:#7c3aed}
+.tab.on i{background:rgba(255,255,255,.25)!important}
+.tools{display:flex;gap:6px;flex-wrap:wrap;align-items:center;flex:1}
+.pill{border:1px solid #d3dcec;background:#fff;border-radius:999px;padding:6px 12px;font:700 13px Inter,Arial;color:#334155;cursor:pointer;white-space:nowrap;box-shadow:0 2px 0 #dbe3f0}
+.pill.on{background:#0f172a;border-color:#0f172a;color:#fff}
+.pill.hot{background:#fde68a;border-color:#f59e0b;color:#78350f}
+.grp{display:flex;align-items:center;gap:4px;background:#fff;border:1px solid #d3dcec;border-radius:999px;padding:2px 4px 2px 10px;font:700 13px Inter,Arial;box-shadow:0 2px 0 #dbe3f0}
+.grp button{width:28px;height:28px;border-radius:50%;border:0;background:#eef2fb;font:800 16px Inter,Arial;cursor:pointer;color:#1e293b}
+.grp b{min-width:52px;text-align:center;font-variant-numeric:tabular-nums}
+.reset{margin-left:auto;border:0;border-radius:12px;padding:8px 14px;font:800 13px Inter,Arial;color:#fff;background:linear-gradient(180deg,#fb923c,#ea580c);box-shadow:0 3px 0 #9a3412;cursor:pointer}
+.stage{position:relative;width:min(100%,calc((100vh - 175px)*16/9));min-width:min(100%,560px);margin:0 auto;aspect-ratio:16/9;border-radius:20px;overflow:hidden;border:1px solid #d5e0f0;box-shadow:0 4px 0 #dbe5f3;background:#fff}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
+.chips{position:absolute;left:10px;top:10px;display:flex;gap:6px;flex-wrap:wrap;pointer-events:none;max-width:75%}
+.chips span{background:rgba(255,255,255,.94);border:1.5px solid #dbe3f1;border-radius:12px;padding:3px 10px;font:700 13px Inter,Arial;box-shadow:0 2px 0 #dfe6f3;font-variant-numeric:tabular-nums}
+.chips span.n{color:#1d4ed8;border-color:#93c5fd}.chips span.p{color:#dc2626;border-color:#fca5a5}.chips span.z{color:#047857;border-color:#6ee7b7}
+.exp{width:min(100%,calc((100vh - 175px)*16/9));min-width:min(100%,560px);margin:0 auto;background:#fff;border:1px solid #dbe3f1;border-left:6px solid #ec4899;border-radius:14px;padding:8px 14px;font-size:14.5px;min-height:46px}
+.exp b.n{color:#1d4ed8}.exp b.p{color:#dc2626}.exp .f{display:inline-block;background:#f1f5ff;border-radius:8px;padding:0 8px;font-weight:700;color:#3730a3}
+@media(max-width:700px){.top{display:grid;grid-template-columns:minmax(0,1fr) auto}.tools{grid-column:1/-1;order:3;flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}.tools>*{flex:none}.reset{padding:8px 10px}.chips span{font-size:11px;padding:2px 7px}.wrap{padding:8px}.tab{padding:7px 9px;font-size:13px}.tab span{display:none}.stage,.exp{width:100%;min-width:0}.exp{font-size:13.5px}}
+</style></head><body><div class="wrap">
+<div class="top"><div class="tabs" id="tabs"><button class="tab on" data-m="rub"><i>1</i>Cọ xát</button><button class="tab" data-m="con"><i>2</i>Tiếp xúc</button><button class="tab" data-m="ind"><i>3</i>Hưởng ứng</button></div>
+<div class="tools" id="tools"></div><button class="reset" id="reset">↺ Làm lại</button></div>
+<div class="stage" id="stage"><canvas id="cv"></canvas><div class="chips" id="chips"></div></div>
+<div class="exp" id="exp"></div>
+</div>
+<script>
+const $=id=>document.getElementById(id),cv=$('cv'),cx=cv.getContext('2d'),W=960,H=540,TY=470;let sc=1,mode='rub',T=0;
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),lerp=(a,b,t)=>a+(b-a)*t,rnd=(a,b)=>a+Math.random()*(b-a);
+function fit(){const r=cv.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);cv.width=Math.max(1,Math.round(r.width*d));cv.height=Math.max(1,Math.round(r.height*d));sc=cv.width/W}
+addEventListener('resize',fit);
+const fmt=q=>q===0?'0':(q>0?'+':'−')+Math.abs(q);
+/* ---------- drawing helpers ---------- */
+function chg(x,y,s,r=9){cx.beginPath();cx.arc(x,y,r,0,7);cx.fillStyle=s>0?'#ef4444':'#2563eb';cx.fill();cx.lineWidth=1.5;cx.strokeStyle=s>0?'#b91c1c':'#1e40af';cx.stroke();cx.strokeStyle='#fff';cx.lineWidth=Math.max(2,r*.3);cx.lineCap='round';cx.beginPath();cx.moveTo(x-r*.5,y);cx.lineTo(x+r*.5,y);if(s>0){cx.moveTo(x,y-r*.5);cx.lineTo(x,y+r*.5)}cx.stroke()}
+function rr(x,y,w,h,r){cx.beginPath();cx.roundRect?cx.roundRect(x,y,w,h,r):cx.rect(x,y,w,h)}
+function txt(s,x,y,o={}){cx.font=`${o.w||800} ${o.s||16}px Inter,Segoe UI,Arial`;cx.textAlign=o.a||'center';cx.textBaseline='middle';if(o.bg){const m=cx.measureText(s).width+16;rr(x-(o.a==='left'?8:m/2),y-13,m,26,13);cx.fillStyle=o.bg;cx.fill();if(o.bd){cx.strokeStyle=o.bd;cx.lineWidth=2;cx.stroke()}}cx.fillStyle=o.c||'#0f172a';cx.fillText(s,x,y)}
+function badge(x,y,s,big=1){const r=15*big;cx.save();cx.shadowColor=s>0?'rgba(239,68,68,.6)':'rgba(37,99,235,.6)';cx.shadowBlur=14;chg(x,y,s,r);cx.restore()}
+function bg(){const g=cx.createLinearGradient(0,0,0,TY);g.addColorStop(0,'#eef6ff');g.addColorStop(1,'#fbfdff');cx.fillStyle=g;cx.fillRect(0,0,W,H);
+ cx.fillStyle='rgba(148,163,184,.13)';for(let x=20;x<W;x+=40)for(let y=20;y<TY-10;y+=40){cx.beginPath();cx.arc(x,y,1.6,0,7);cx.fill()}
+ const t=cx.createLinearGradient(0,TY,0,H);t.addColorStop(0,'#f7c98b');t.addColorStop(1,'#dc9e59');cx.fillStyle=t;cx.fillRect(0,TY,W,H-TY);cx.fillStyle='#b97b3b';cx.fillRect(0,TY,W,4);
+ cx.strokeStyle='rgba(150,90,40,.18)';cx.lineWidth=2;for(let i=0;i<5;i++){cx.beginPath();cx.moveTo(0,TY+14+i*12);cx.bezierCurveTo(300,TY+8+i*12,600,TY+22+i*12,W,TY+12+i*12);cx.stroke()}}
+function hintRing(x,y,label){const k=(Math.sin(T*5)+1)/2;cx.save();cx.setLineDash([7,6]);cx.lineDashOffset=-T*30;cx.strokeStyle='#f59e0b';cx.lineWidth=3;cx.beginPath();cx.arc(x,y,48+k*8,0,7);cx.stroke();cx.restore();txt(label,x,y>330?y+84+k*4:y-70-k*4,{s:15,bg:'#fef3c7',bd:'#f59e0b',c:'#92400e'})}
+function stand(x,yTop,col='#94a3b8'){const g=cx.createLinearGradient(x-6,0,x+6,0);g.addColorStop(0,'#cbd5e1');g.addColorStop(.5,'#f8fafc');g.addColorStop(1,col);cx.fillStyle=g;cx.fillRect(x-6,yTop,12,TY-yTop-8);cx.beginPath();cx.ellipse(x,TY-6,52,11,0,0,7);const b=cx.createLinearGradient(0,TY-17,0,TY+5);b.addColorStop(0,'#e2e8f0');b.addColorStop(1,'#94a3b8');cx.fillStyle=b;cx.fill();cx.strokeStyle='#64748b';cx.lineWidth=1.5;cx.stroke()}
+function sphere(x,y,r,tint){const g=cx.createRadialGradient(x-r*.35,y-r*.4,r*.1,x,y,r);const c=tint||['#f0f9ff','#7dd3fc','#0369a1'];g.addColorStop(0,c[0]);g.addColorStop(.55,c[1]);g.addColorStop(1,c[2]);cx.beginPath();cx.arc(x,y,r,0,7);cx.fillStyle=g;cx.fill();cx.strokeStyle='rgba(15,23,42,.35)';cx.lineWidth=2;cx.stroke()}
+function ringCharges(x,y,r,q,s=8){const n=Math.abs(q);if(!n)return;const rad=Math.max(r-14,r*.6);for(let i=0;i<n;i++){const a=-Math.PI/2+i*2*Math.PI/n;chg(x+Math.cos(a)*rad,y+Math.sin(a)*rad,Math.sign(q),s)}}
+function eFly(x,y){cx.save();cx.shadowColor='#60a5fa';cx.shadowBlur=12;chg(x,y,-1,9);cx.restore();txt('e⁻',x+13,y-12,{s:12,c:'#1d4ed8'})}
+/* ---------- pointer ---------- */
+let drag=null,seen={rub:0,con:0,ind:0};
+function pt(e){const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)*W/r.width,y:(e.clientY-r.top)*H/r.height}}
+cv.addEventListener('pointerdown',e=>{const p=pt(e);const d=M[mode].down(p);if(d){drag=d;seen[mode]=1;cv.setPointerCapture(e.pointerId);cv.style.cursor='grabbing';e.preventDefault()}});
+cv.addEventListener('pointermove',e=>{const p=pt(e);if(drag){drag.move(p);return}cv.style.cursor=M[mode].hit(p)?'grab':''});
+const up=()=>{if(drag){drag.end&&drag.end();drag=null;cv.style.cursor=''}};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+
+/* =================== 1. CỌ XÁT =================== */
+const RX0=230,RX1=730,RY=230,RH=58,RC=RY+RH/2;
+const MAT={nhua:{rod:'Thước nhựa',cl:'Mảnh vải len',give:'cloth'},tt:{rod:'Thanh thủy tinh',cl:'Mảnh lụa',give:'rod'}};
+let R;
+function rubInit(){R={mat:R?R.mat:'nhua',cl:{x:800,y:390},rub:0,n:0,spark:[],fly:[],paper:[]};
+ R.rodI=[];R.rodE=[];for(let i=0;i<12;i++){const x=255+i*41.8;R.rodI.push(x-8);R.rodE.push({rx:x+8,ry:RC,x:x+8,y:RC})}
+ R.clI=[];R.clE=[];for(let j=0;j<2;j++)for(let i=0;i<4;i++){const ox=-72+i*48,oy=-20+j*40;R.clI.push([ox-8,oy]);R.clE.push({rx:ox+8,ry:oy,x:0,y:0})}
+ for(let i=0;i<8;i++)R.paper.push({x:290+i*56+rnd(-8,8),y:TY-6,a:rnd(-.6,.6),ty:TY-6,w:rnd(13,18),h:rnd(9,12),c:['#fff','#fef9c3','#e0f2fe','#fce7f3'][i%4]})}
+const qRod=()=>R.rodI.length-R.rodE.length,qCl=()=>R.clI.length-R.clE.length;
+function onRod(){return Math.abs(R.cl.y-RC)<70&&R.cl.x>RX0-70&&R.cl.x<RX1+70}
+function rubStep(dt){
+ for(const e of R.rodE){e.x=lerp(e.x,e.rx,.25);e.y=lerp(e.y,e.ry,.25)}
+ for(const e of R.clE){e.x=lerp(e.x,R.cl.x+e.rx,.35);e.y=lerp(e.y,R.cl.y+e.ry,.35)}
+ R.fly=R.fly.filter(f=>{f.t+=dt*2.4;if(f.t>=1){f.done();return false}return true});
+ R.spark=R.spark.filter(s=>(s.t+=dt)<.5);
+ const q=Math.abs(qRod()),n=Math.min(R.paper.length,Math.round(q*1.4)),cxm=(RX0+RX1)/2;
+ const ord=R.paper.map((p,i)=>[Math.abs(p.x-cxm),i]).sort((a,b)=>a[0]-b[0]).map(a=>a[1]);
+ R.paper.forEach((p,i)=>{const on=ord.indexOf(i)<n;p.ty=on?RY+RH+6+Math.sin(T*6+i)*1.5:TY-6;p.y=lerp(p.y,p.ty,on?.12:.18)})}
+function transfer(){if(R.n>=6)return;const fromCl=MAT[R.mat].give==='cloth';const src=fromCl?R.clE:R.rodE;if(!src.length)return;
+ let k=0,best=1e9;src.forEach((e,i)=>{const d=Math.abs(e.x-R.cl.x);if(d<best){best=d;k=i}});const e=src.splice(k,1)[0];R.n++;
+ const sx=e.x,sy=e.y;let tx,ty;
+ if(fromCl){tx=clamp(R.cl.x+rnd(-70,70),RX0+16,RX1-16);ty=RC+(R.n%2?-17:17)+rnd(-2,2)}else{tx=rnd(-80,80);ty=rnd(-38,38)}
+ const f={sx,sy,t:0,tx,ty,fromCl,done(){if(fromCl)R.rodE.push({rx:tx,ry:ty,x:tx,y:ty});else R.clE.push({rx:tx,ry:ty,x:R.cl.x+tx,y:R.cl.y+ty});ui()}};R.fly.push(f);
+ for(let i=0;i<5;i++)R.spark.push({x:R.cl.x+rnd(-60,60),y:RC+rnd(-25,25),t:0})}
+function drawRod(){const m=R.mat;cx.save();cx.shadowColor='rgba(0,0,0,.15)';cx.shadowBlur=10;cx.shadowOffsetY=5;rr(RX0,RY,RX1-RX0,RH,m==='tt'?23:6);
+ if(m==='nhua'){cx.fillStyle='rgba(253,224,71,.92)';cx.fill();cx.restore();cx.strokeStyle='#ca8a04';cx.lineWidth=2;cx.stroke();cx.strokeStyle='#a16207';cx.lineWidth=1.5;for(let x=RX0+10;x<RX1-5;x+=10){cx.beginPath();cx.moveTo(x,RY);cx.lineTo(x,RY+((x-RX0-10)%50?7:13));cx.stroke()}}
+ else{const g=cx.createLinearGradient(0,RY,0,RY+RH);g.addColorStop(0,'rgba(236,254,255,.95)');g.addColorStop(.45,'rgba(165,243,252,.85)');g.addColorStop(1,'rgba(34,211,238,.8)');cx.fillStyle=g;cx.fill();cx.restore();cx.strokeStyle='#0891b2';cx.lineWidth=2;cx.stroke();cx.strokeStyle='rgba(255,255,255,.9)';cx.lineWidth=4;cx.beginPath();cx.moveTo(RX0+25,RY+9);cx.lineTo(RX1-25,RY+9);cx.stroke()}
+ R.rodI.forEach(x=>chg(x,RC,1,8));R.rodE.forEach(e=>chg(e.x,e.y,-1,8));
+ txt(MAT[m].rod,RX0+4,RY-16,{s:15,a:'left',c:m==='tt'?'#0e7490':'#a16207'})}
+function drawCloth(){const {x,y}=R.cl,m=R.mat;cx.save();cx.shadowColor='rgba(0,0,0,.18)';cx.shadowBlur=12;cx.shadowOffsetY=6;cx.beginPath();
+ for(let i=0;i<=40;i++){const a=i/40*Math.PI*2,rw=112+Math.sin(a*5+1)*7+Math.sin(a*3)*5,rh=62+Math.sin(a*4+2)*6;const px=x+Math.cos(a)*rw,py=y+Math.sin(a)*rh;i?cx.lineTo(px,py):cx.moveTo(px,py)}cx.closePath();
+ const g=cx.createLinearGradient(x-110,y-60,x+110,y+60);if(m==='nhua'){g.addColorStop(0,'#fbcfe8');g.addColorStop(1,'#f472b6')}else{g.addColorStop(0,'#f5f3ff');g.addColorStop(.5,'#ddd6fe');g.addColorStop(1,'#c4b5fd')}cx.fillStyle=g;cx.fill();cx.restore();cx.strokeStyle=m==='nhua'?'#db2777':'#7c3aed';cx.lineWidth=2.5;cx.stroke();
+ cx.save();cx.clip();if(m==='nhua'){cx.fillStyle='rgba(255,255,255,.35)';for(let i=0;i<46;i++){cx.beginPath();cx.arc(x-105+(i*37)%210,y-58+(i*53)%116,2.2,0,7);cx.fill()}}else{cx.strokeStyle='rgba(255,255,255,.6)';cx.lineWidth=6;for(let i=-3;i<4;i++){cx.beginPath();cx.moveTo(x-120+i*40,y+70);cx.quadraticCurveTo(x-80+i*40,y,x-40+i*40,y-70);cx.stroke()}}cx.restore();
+ R.clI.forEach(([ox,oy])=>chg(x+ox,y+oy,1,8));R.clE.forEach(e=>chg(e.x,e.y,-1,8));txt(MAT[m].cl,x,y-80,{s:14,c:m==='nhua'?'#9d174d':'#5b21b6'})}
+function rubDraw(){bg();
+ R.paper.forEach(p=>{cx.save();cx.translate(p.x,p.y);cx.rotate(p.a+(p.ty<TY-10?Math.sin(T*8+p.x)*.15:0));cx.fillStyle=p.c;cx.strokeStyle='#94a3b8';cx.lineWidth=1;cx.fillRect(-p.w/2,-p.h/2,p.w,p.h);cx.strokeRect(-p.w/2,-p.h/2,p.w,p.h);cx.restore()});
+ txt('mẩu giấy vụn',RX1+20,TY-14,{s:12,w:700,a:'left',c:'#7c5a2a'});
+ drawRod();drawCloth();
+ for(const f of R.fly){const tx=f.fromCl?f.tx:R.cl.x+f.tx,ty=f.fromCl?f.ty:R.cl.y+f.ty;eFly(lerp(f.sx,tx,f.t),lerp(f.sy,ty,f.t)-Math.sin(f.t*Math.PI)*30)}
+ for(const s of R.spark){const k=1-s.t/.5;cx.fillStyle=`rgba(250,204,21,${k})`;cx.beginPath();for(let i=0;i<8;i++){const a=i*Math.PI/4,r=i%2?3:9*k+3;cx.lineTo(s.x+Math.cos(a)*r,s.y+Math.sin(a)*r)}cx.fill()}
+ if(!seen.rub)hintRing(R.cl.x,R.cl.y+20,'Kéo mảnh vải cọ qua lại trên thanh');
+ const q=qRod();if(q&&!drag){txt(q<0?'Thanh nhiễm điện ÂM':'Thanh nhiễm điện DƯƠNG',(RX0+RX1)/2,RY-48,{s:16,bg:q<0?'#dbeafe':'#fee2e2',bd:q<0?'#3b82f6':'#ef4444',c:q<0?'#1d4ed8':'#b91c1c'})}}
+const M={};
+M.rub={init:rubInit,step:rubStep,draw:rubDraw,
+ hit:p=>Math.hypot((p.x-R.cl.x)/115,(p.y-R.cl.y)/68)<1,
+ down(p){if(!this.hit(p))return null;const ox=p.x-R.cl.x,oy=p.y-R.cl.y;let lx=R.cl.x,ly=R.cl.y;return{move(q){const nx=clamp(q.x-ox,120,850),ny=clamp(q.y-oy,100,400);if(onRod()){R.rub+=Math.abs(nx-lx)+Math.abs(ny-ly)*.3;if(R.rub>60){R.rub=0;transfer()}if(Math.random()<.3)R.spark.push({x:R.cl.x+rnd(-80,80),y:RC+rnd(-20,20),t:0})}R.cl.x=nx;R.cl.y=ny;lx=nx;ly=ny}}},
+ tools(){return `<button class="pill ${R.mat==='nhua'?'on':''}" data-mat="nhua">Thước nhựa + vải len</button><button class="pill ${R.mat==='tt'?'on':''}" data-mat="tt">Thủy tinh + lụa</button>`},
+ bind(){document.querySelectorAll('[data-mat]').forEach(b=>b.onclick=()=>{R.mat=b.dataset.mat;rubInit();ui(true)})},
+ chips(){const a=qRod(),b=qCl(),c=x=>x<0?'n':x>0?'p':'z';return `<span class="${c(a)}">${MAT[R.mat].rod}: ${fmt(a)}e</span><span class="${c(b)}">${MAT[R.mat].cl}: ${fmt(b)}e</span><span class="z">Tổng: ${a+b===0?'0':fmt(a+b)+'e'}</span>`},
+ exp(){const m=MAT[R.mat],a=qRod();if(!a)return `Ban đầu ${m.rod.toLowerCase()} và ${m.cl.toLowerCase()} đều <b>trung hòa</b>: số hạt <b class="p">+</b> bằng số electron <b class="n">−</b>. Hãy kéo mảnh vải chà qua lại trên thanh.`;
+  const toRod=m.give==='cloth';return `Khi cọ xát, một số <b class="n">electron</b> chuyển từ ${toRod?m.cl.toLowerCase()+' sang '+m.rod.toLowerCase():m.rod.toLowerCase()+' sang '+m.cl.toLowerCase()}. ${toRod?m.rod:m.cl} thừa electron nên nhiễm điện <b class="n">âm</b>, ${toRod?m.cl.toLowerCase():m.rod.toLowerCase()} thiếu electron nên nhiễm điện <b class="p">dương</b>. Hai vật nhiễm điện <b>trái dấu, cùng độ lớn</b> (tổng vẫn bằng 0). Thanh đã nhiễm điện nên <b>hút các mẩu giấy</b> nhỏ.`}};
+
+/* =================== 2. TIẾP XÚC =================== */
+const AX=270,SY=215,RA=70,RBS={s:46,e:70,l:96};let C;
+function conInit(){C={qa:-8,qb:0,size:C?C.size:'e',bx:720,touch:false,q:0,fl:[],acc:0,dA:-8,dB:0,b4:null}}
+const rB=()=>RBS[C.size];
+function conStep(dt){const t=C.bx-AX<=RA+rB()+1;
+ if(t&&!C.touch){C.touch=true;C.b4=[C.dA,C.dB];const tot=C.dA+C.dB,qa=Math.round(tot*RA/(RA+rB()));C.q=qa-C.dA;ui()}
+ if(!t&&C.touch){C.touch=false;C.dA+=C.q;C.dB-=C.q;C.q=0;C.fl.forEach(f=>{if(f.s>0){C.dA++;C.dB--}else{C.dA--;C.dB++}});C.fl=[];C.qa=C.dA;C.qb=C.dB;ui()}
+ if(C.touch&&C.q){C.acc+=dt;if(C.acc>.13){C.acc=0;const s=Math.sign(C.q);C.q-=s;C.fl.push({t:0,s})}}
+ C.fl=C.fl.filter(f=>{f.t+=dt*2;if(f.t>=1){if(f.s>0){C.dA++;C.dB--}else{C.dA--;C.dB++}ui();return false}return true})}
+function conDraw(){bg();const rb=rB();stand(AX,SY+RA-4);stand(C.bx,SY+rb-4);sphere(AX,SY,RA);sphere(C.bx,SY,rb,['#fff7ed','#fdba74','#c2410c']);
+ ringCharges(AX,SY,RA,C.dA,8);ringCharges(C.bx,SY,rb,C.dB,8);txt('A',AX,SY+RA+22,{s:18});txt('B',C.bx,SY+rb+22,{s:18});
+ txt(fmt(C.dA)+' nC',AX,SY-RA-22,{s:15,bg:'#fff',bd:C.dA<0?'#3b82f6':C.dA>0?'#ef4444':'#10b981',c:C.dA<0?'#1d4ed8':C.dA>0?'#b91c1c':'#047857'});
+ txt(fmt(C.dB)+' nC',C.bx,SY-rb-22,{s:15,bg:'#fff',bd:C.dB<0?'#3b82f6':C.dB>0?'#ef4444':'#10b981',c:C.dB<0?'#1d4ed8':C.dB>0?'#b91c1c':'#047857'});
+ const k=AX+RA;for(const f of C.fl){const [x0,x1]=f.s>0?[AX,C.bx]:[C.bx,AX];eFly(lerp(x0,x1,f.t),SY-Math.sin(f.t*Math.PI)*24)}
+ if(C.touch){cx.save();cx.shadowColor='#facc15';cx.shadowBlur=20;cx.fillStyle='#fde047';cx.beginPath();cx.arc(k,SY,6+Math.sin(T*10)*2,0,7);cx.fill();cx.restore()}
+ if(!seen.con)hintRing(C.bx,SY,'Kéo quả cầu B chạm vào quả cầu A');}
+M.con={init:conInit,step:conStep,draw:conDraw,hit:p=>Math.hypot(p.x-C.bx,p.y-SY)<rB()+10||(Math.abs(p.x-C.bx)<55&&p.y>SY&&p.y<TY),
+ down(p){if(!this.hit(p))return null;const ox=p.x-C.bx;return{move(q){C.bx=clamp(q.x-ox,AX+RA+rB(),W-rB()-10)}}},
+ tools(){const lock=C.touch?'disabled':'';return `<span class="grp">Quả A <button data-q="a-" ${lock}>−</button><b>${fmt(C.qa)} nC</b><button data-q="a+" ${lock}>+</button></span><span class="grp">Quả B <button data-q="b-" ${lock}>−</button><b>${fmt(C.qb)} nC</b><button data-q="b+" ${lock}>+</button></span>`+
+  ['s','e','l'].map(v=>`<button class="pill ${C.size===v?'on':''}" data-sz="${v}">B ${{s:'nhỏ',e:'bằng A',l:'lớn'}[v]}</button>`).join('')},
+ bind(){document.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{if(C.touch)return;const w=b.dataset.q;if(w[0]==='a')C.qa=clamp(C.qa+(w[1]==='+'?2:-2),-12,12);else C.qb=clamp(C.qb+(w[1]==='+'?2:-2),-12,12);C.dA=C.qa;C.dB=C.qb;C.b4=null;ui(true)});
+  document.querySelectorAll('[data-sz]').forEach(b=>b.onclick=()=>{C.size=b.dataset.sz;if(C.touch){C.bx=AX+RA+rB()+40;conStep(0)}C.bx=Math.max(C.bx,AX+RA+rB()+40);C.dA=C.qa;C.dB=C.qb;C.b4=null;ui(true)})},
+ chips(){const c=x=>x<0?'n':x>0?'p':'z';return `<span class="${c(C.dA)}">q₁ = ${fmt(C.dA)} nC</span><span class="${c(C.dB)}">q₂ = ${fmt(C.dB)} nC</span><span class="z">q₁ + q₂ = ${fmt(C.dA+C.dB)} nC</span>`},
+ exp(){const b=C.b4;if(!b)return `Quả cầu A đang mang điện ${fmt(C.qa)} nC, quả cầu B mang ${fmt(C.qb)} nC. Kéo B chạm vào A và quan sát các <b class="n">electron</b> dịch chuyển. Có thể đổi điện tích và kích thước quả B ở trên.`;
+  const tot=b[0]+b[1],eq=C.size==='e';const done=!C.q&&!C.fl.length;
+  return (done?`Sau khi tiếp xúc: <span class="f">q₁' = ${fmt(C.dA)} nC, q₂' = ${fmt(C.dB)} nC</span>. `:'Electron đang dịch chuyển giữa hai quả cầu... ')+
+   `Tổng điện tích được bảo toàn: <span class="f">q₁' + q₂' = q₁ + q₂ = ${fmt(b[0])} + (${fmt(b[1])}) = ${fmt(tot)} nC</span>. `+
+   (eq?`Hai quả cầu giống nhau nên chia đều: <span class="f">q₁' = q₂' = (q₁ + q₂)/2 = ${fmt(tot/2)} nC</span>.`:`Hai quả cầu khác kích thước: quả <b>lớn hơn nhận nhiều điện tích hơn</b>. Vật chưa nhiễm điện chạm vào vật nhiễm điện sẽ nhiễm điện <b>cùng dấu</b> với vật đó.`)}};
+
+/* =================== 3. HƯỞNG ỨNG =================== */
+const IY=300,ROD0=450,ROD1=870,RAI=42,GX=925;let I;
+function mkPart(x0,x1,ions,ne){return{x0,x1,ions,ne,e:Array.from({length:ne},(_,i)=>({x:x0+(x1-x0)*(i+.5)/ne,y:IY+6}))}}
+function indInit(){I={ax:150,ay:150,s:I?I.s:1,gnd:false,split:false,parts:[mkPart(ROD0,ROD1,12,12)],fl:[],acc:0}}
+function mOf(p){const d=Math.hypot(I.ax-p.x0,I.ay-IY);return Math.round(4*clamp((330-d)/230,0,1))}
+function dist(p){const L=p.x1-p.x0,n=p.ions,ix=Array.from({length:n},(_,i)=>p.x0+L*(i+.5)/n),m=mOf(p),Q=n-p.ne,s=I.s,out=[];
+ const row=(k)=>IY+6+(k%2?7:-1);
+ if(!m){for(let i=0;i<p.ne;i++)out.push([p.x0+L*(i+.5)/p.ne,IY+6]);return{t:out,near:Q/2,far:Q/2,ix}}
+ const hn=Math.floor(n/2),near=ix.slice(0,hn),far=ix.slice(hn);let nn=clamp(hn+s*m,0,p.ne),nf=p.ne-nn;
+ const fill=(io,cnt,extraAt)=>{const pair=Math.min(cnt,io.length),ex=cnt-pair;let used=extraAt==='l'?io.slice(io.length-pair):io.slice(0,pair);
+  if(extraAt!=='l')used=io.slice(0,pair);used.forEach(x=>out.push([x,IY+6]));for(let k=0;k<ex;k++){const x=extraAt==='l'?p.x0+10+k*12:p.x1-10-k*12;out.push([x,IY+22+(k%2)*0])}};
+ // near region: extras crowd at left end; missing electrons leave left-end ions bare
+ {const pair=Math.min(nn,near.length),ex=nn-pair;near.slice(near.length-pair).forEach(x=>out.push([x,IY+6]));for(let k=0;k<ex;k++)out.push([p.x0+14+k*17,IY+21])}
+ {const pair=Math.min(nf,far.length),ex=nf-pair;far.slice(0,pair).forEach(x=>out.push([x,IY+6]));for(let k=0;k<ex;k++)out.push([p.x1-14-k*17,IY+21])}
+ return{t:out,near:near.length-nn,far:far.length-nf,ix}}
+function indStep(dt){const last=I.parts[I.parts.length-1];
+ for(const p of I.parts){const d=dist(p);p.d=d;const tg=d.t.slice().sort((a,b)=>a[0]-b[0]);p.e.sort((a,b)=>a.x-b.x);
+  while(p.e.length<tg.length)p.e.push({x:p.x1-6,y:IY+6});while(p.e.length>tg.length)p.e.pop();p.e.forEach((e,i)=>{e.x=lerp(e.x,tg[i][0],.12);e.y=lerp(e.y,tg[i][1],.12)})}
+ if(I.gnd){const want=last.ions+I.s*mOf(last)-(I.parts.length>1?0:0);const pend=I.fl.reduce((a,f)=>a+f.s,0),diff=want-(last.ne+pend);
+  I.acc+=dt;if(diff&&I.acc>.16){I.acc=0;const s=Math.sign(diff);if(s<0){last.ne--;last.e.sort((a,b)=>b.x-a.x);last.e.shift()}I.fl.push({t:0,s})}}
+ I.fl=I.fl.filter(f=>{f.t+=dt*1.6;if(f.t>=1){if(f.s>0){last.ne++;last.e.push({x:last.x1-6,y:IY+6})}ui();return false}return true});
+ if(Math.random()<.1)ui()}
+function wirePt(t,last){const a=[last.x1,IY],b=[GX,IY],c=[GX,TY-22],L1=GX-last.x1,L2=TY-22-IY,s=t*(L1+L2);return s<L1?[a[0]+s,IY]:[GX,IY+(s-L1)]}
+function indDraw(){bg();const last=I.parts[I.parts.length-1];
+ if(I.gnd){cx.strokeStyle='#16a34a';cx.lineWidth=4;cx.beginPath();cx.moveTo(last.x1-4,IY);cx.lineTo(GX,IY);cx.lineTo(GX,TY-22);cx.stroke();cx.lineWidth=3.5;[[22,TY-22],[14,TY-14],[6,TY-6]].forEach(([w,y])=>{cx.beginPath();cx.moveTo(GX-w,y);cx.lineTo(GX+w,y);cx.stroke()});txt('Đất',GX-38,TY-16,{s:13,c:'#15803d'})}
+ I.parts.forEach((p,k)=>{const mid=(p.x0+p.x1)/2;stand(mid,IY+32,'#f59e0b');cx.fillStyle='#fbbf24';cx.fillRect(mid-6,IY+32,12,60);
+  const g=cx.createLinearGradient(0,IY-32,0,IY+32);g.addColorStop(0,'#f1f5f9');g.addColorStop(.35,'#cbd5e1');g.addColorStop(1,'#64748b');rr(p.x0,IY-32,p.x1-p.x0,64,16);cx.fillStyle=g;cx.fill();cx.strokeStyle='#475569';cx.lineWidth=2;cx.stroke();
+  const d=p.d||dist(p);d.ix.forEach(x=>chg(x,IY-14,1,8));p.e.forEach(e=>chg(e.x,e.y,-1,8));
+  const nq=Math.round(d.near),fq=Math.round(d.far);if(nq)badge(p.x0+16,IY-56,Math.sign(nq));if(fq)badge(p.x1-16,IY-56,Math.sign(fq))});
+ const p0=I.parts[0];txt('M',p0.x0+4,IY+52,{s:18,c:'#334155'});txt('N',last.x1-4,IY+52,{s:18,c:'#334155'});
+ if(I.split)txt('✂',(I.parts[0].x1+I.parts[1].x0)/2,IY-40,{s:20,c:'#7c3aed'});
+ for(const f of I.fl){const [x,y]=wirePt(f.s>0?1-f.t:f.t,last);eFly(x,y)}
+ // quả cầu A + cán cầm
+ cx.fillStyle='#fde68a';cx.strokeStyle='#d97706';cx.lineWidth=1.5;rr(I.ax-6,0,12,I.ay-RAI+4,4);cx.fill();cx.stroke();
+ const tint=I.s>0?['#fff1f2','#fb7185','#be123c']:['#eff6ff','#60a5fa','#1d4ed8'];cx.save();cx.shadowColor=I.s>0?'rgba(244,63,94,.5)':'rgba(59,130,246,.5)';cx.shadowBlur=22;sphere(I.ax,I.ay,RAI,tint);cx.restore();ringCharges(I.ax,I.ay,RAI,6*I.s,7);txt('A',I.ax,I.ay+RAI+16,{s:16});
+ if(!seen.ind)hintRing(I.ax,I.ay,'Kéo quả cầu A lại gần đầu M');}
+M.ind={init:indInit,step:indStep,draw:indDraw,hit:p=>Math.hypot(p.x-I.ax,p.y-I.ay)<RAI+10,
+ down(p){if(!this.hit(p))return null;const ox=p.x-I.ax,oy=p.y-I.ay;return{move(q){I.ax=clamp(q.x-ox,60,ROD0-RAI-14);I.ay=clamp(q.y-oy,90,TY-RAI-30)}}},
+ tools(){return `<button class="pill ${I.s>0?'on':''}" data-s="1">A mang điện +</button><button class="pill ${I.s<0?'on':''}" data-s="-1">A mang điện −</button><button class="pill ${I.gnd?'hot':''}" id="gnd">⏚ ${I.gnd?'Ngắt nối đất':'Nối đất đầu N'}</button><button class="pill ${I.split?'hot':''}" id="spl">✂ ${I.split?'Ghép thanh lại':'Tách đôi thanh MN'}</button>`},
+ bind(){document.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{I.s=+b.dataset.s;ui(true)});
+  $('gnd').onclick=()=>{I.gnd=!I.gnd;if(!I.gnd){const last=I.parts[I.parts.length-1];I.fl.forEach(f=>{if(f.s>0){last.ne++;last.e.push({x:last.x1-6,y:IY+6})}});I.fl=[]}ui(true)};
+  $('spl').onclick=()=>{if(!I.split){const p=I.parts[0],mid=(p.x0+p.x1)/2,nl=p.e.filter(e=>e.x<mid).length,a=mkPart(ROD0,ROD0+190,6,nl),b=mkPart(ROD1-190,ROD1,6,p.ne-nl);a.e=p.e.filter(e=>e.x<mid).map(e=>({x:Math.min(e.x,a.x1-8),y:e.y}));b.e=p.e.filter(e=>e.x>=mid).map(e=>({x:Math.max(e.x,b.x0+8),y:e.y}));I.parts=[a,b];I.split=true}
+   else{const [a,b]=I.parts,np=mkPart(ROD0,ROD1,12,a.ne+b.ne);np.e=a.e.concat(b.e);I.parts=[np];I.split=false}ui(true)}},
+ chips(){const c=x=>x<0?'n':x>0?'p':'z',q=p=>p.ions-p.ne;if(I.split){const [a,b]=I.parts;return `<span class="${c(q(a))}">Nửa M: ${fmt(q(a))}e</span><span class="${c(q(b))}">Nửa N: ${fmt(q(b))}e</span>`}
+  const p=I.parts[0],m=mOf(p);return `<span class="${c(q(p))}">Điện tích thanh MN: ${fmt(q(p))}e</span><span class="z">A ${m?'đang ở gần':'ở xa'}</span>`},
+ exp(){const p=I.parts[0],last=I.parts[I.parts.length-1],m=mOf(p),A=I.s>0?'dương':'âm',Ad=I.s>0?'<b class="p">dương</b>':'<b class="n">âm</b>',An=I.s>0?'<b class="n">âm</b>':'<b class="p">dương</b>';
+  const tot=I.parts.reduce((a,x)=>a+x.ions-x.ne,0);
+  if(I.split){const [a,b]=I.parts,qa=a.ions-a.ne,qb=b.ions-b.ne;if(qa||qb)return `Thanh đã bị tách đôi khi A còn ở gần: nửa M giữ điện tích ${fmt(qa)}e, nửa N giữ ${fmt(qb)}e. Hai nửa nhiễm điện <b>trái dấu, cùng độ lớn</b>, kể cả khi đưa A ra xa. Tổng điện tích vẫn bằng ${fmt(qa+qb)}.`;return `Hai nửa thanh đang trung hòa. Hãy ghép lại, đưa A lại gần M rồi tách đôi thanh để xem mỗi nửa giữ điện tích gì.`}
+  if(I.gnd&&m)return `Nối đất khi A ${A} ở gần: electron ${I.s>0?'đi <b>từ đất lên</b> thanh':'đi <b>từ thanh xuống</b> đất'}, đầu N trở nên trung hòa, đầu M vẫn nhiễm điện ${An}. <b>Ngắt nối đất trước</b> rồi mới đưa A ra xa, thanh sẽ nhiễm điện ${An} (trái dấu với A).`;
+  if(tot&&!m)return `Thanh MN đã nhiễm điện ${tot<0?'<b class="n">âm</b>':'<b class="p">dương</b>'} (${fmt(tot)}e) và điện tích phân bố đều trên thanh. Đây là cách làm một vật nhiễm điện bằng hưởng ứng: đưa vật nhiễm điện lại gần, nối đất, ngắt đất rồi đưa vật ra xa.`;
+  if(m)return `Electron tự do trong thanh kim loại bị A ${I.s>0?'<b>hút</b> về':'<b>đẩy</b> ra xa'} đầu M. Đầu M nhiễm điện ${An} (<b>khác dấu</b> với A), đầu N nhiễm điện ${Ad} (<b>cùng dấu</b> với A). Tổng điện tích của thanh vẫn bằng ${fmt(tot)}. Đưa A ra xa thì thanh trở lại trung hòa.`;
+  return `Thanh kim loại MN đặt trên giá cách điện, đang <b>trung hòa</b>. Kéo quả cầu A nhiễm điện ${A} lại gần đầu M và quan sát electron tự do trong thanh.`}};
+
+/* ---------- UI ---------- */
+let expLast='',chipLast='';
+function ui(full){if(full){$('tools').innerHTML=M[mode].tools();M[mode].bind()}
+ const c=M[mode].chips();if(c!==chipLast){$('chips').innerHTML=c;chipLast=c}const e=M[mode].exp();if(e!==expLast){$('exp').innerHTML=e;expLast=e}
+ if(mode==='con'&&!full){const lock=C.touch;document.querySelectorAll('[data-q]').forEach(b=>b.disabled=lock)}}
+$('exp').style.borderLeftColor='#ec4899';
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{mode=b.dataset.m;document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x===b));$('exp').style.borderLeftColor={rub:'#ec4899',con:'#2563eb',ind:'#7c3aed'}[mode];ui(true)});
+$('reset').onclick=()=>{M[mode].init();ui(true)};
+M.rub.init();M.con.init();M.ind.init();fit();ui(true);
+let lt=performance.now();function loop(now){const dt=Math.min(.05,(now-lt)/1000);lt=now;T+=dt;if(cv.width<2)fit();const m=M[mode];m.step(dt);cx.setTransform(sc,0,0,sc,0,0);m.draw();if(mode==='con'&&C.touch)ui();requestAnimationFrame(loop)}
+requestAnimationFrame(loop);
+</script></body></html>

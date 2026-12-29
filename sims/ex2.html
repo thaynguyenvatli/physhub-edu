@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Máy phát điện xoay chiều 3D</title>
+<style>
+*{box-sizing:border-box;min-width:0}
+body{margin:0;font:15px/1.5 Inter,"Segoe UI",Arial,sans-serif;color:#122443;background:linear-gradient(145deg,#f9fbff,#edf5ff);min-height:100vh}
+.app{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:12px;padding:12px;min-height:100vh}
+@media(max-width:760px){.app{grid-template-columns:minmax(0,1fr)}}
+.view{position:relative;min-height:360px;border-radius:18px;overflow:hidden;background:#56667a}
+.view canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.hud{position:absolute;left:10px;top:10px;display:flex;gap:6px;flex-wrap:wrap;pointer-events:none}
+.hud div{background:rgba(255,255,255,.93);border-radius:10px;padding:6px 10px;box-shadow:0 3px 10px rgba(0,0,0,.15)}
+.hud small{display:block;color:#51627f;font-size:12px}.hud b{font-size:17px;white-space:nowrap}
+.side{display:flex;flex-direction:column;gap:10px}
+.card{background:#fff;border:1px solid #dbe5f5;border-radius:16px;padding:14px}
+h1{font-size:18px;margin:0 0 4px;color:#172e55}p{margin:0;color:#51627f;font-size:13px}
+label{display:flex;justify-content:space-between;font-size:13px;font-weight:600;margin-top:8px}label b{color:#2453c7}
+input[type=range]{width:100%;accent-color:#285ee8}
+.f{margin-top:8px;padding:8px 10px;border-radius:4px 12px 12px;border-left:4px solid #f6c945;background:linear-gradient(120deg,#8c1748,#b92462);color:#fff18b;font-weight:600;font-size:13px}
+.gr{position:relative;height:170px}.gr canvas{position:absolute;inset:0;width:100%;height:100%}
+.lg{display:flex;gap:12px;font-size:12px;color:#51627f}.lg i{display:inline-block;width:14px;height:3px;vertical-align:middle;margin-right:4px}
+</style></head><body>
+<div class="app">
+ <div class="view" id="view"><canvas id="cv"></canvas><div class="hud" id="hud"></div></div>
+ <div class="side">
+  <div class="card"><h1>Máy phát điện xoay chiều</h1><p>Khung dây quay đều trong từ trường của nam châm. Từ thông qua khung biến thiên nên xuất hiện suất điện động cảm ứng xoay chiều.</p>
+   <label>Số vòng dây N <b id="oN"></b></label><input id="N" type="range" min="10" max="200" step="10" value="100">
+   <label>Cảm ứng từ B <b id="oB"></b></label><input id="B" type="range" min="0.05" max="0.5" step="0.01" value="0.2">
+   <label>Tốc độ quay n <b id="on"></b></label><input id="n" type="range" min="0.2" max="2" step="0.1" value="0.6">
+   <div class="f">Φ = N·B·S·cos(ωt) · e = N·B·S·ω·sin(ωt) · E = E₀/√2</div>
+  </div>
+  <div class="card"><div class="lg"><span><i style="background:#285ee8"></i>e (V)</span><span><i style="background:#b92462"></i>Φ (tỉ lệ)</span></div><div class="gr"><canvas id="g"></canvas></div><p>Diện tích khung S = 0,02 m². Kéo khung 3D để xoay góc nhìn.</p></div>
+ </div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id),S=0.02,P={N:100,B:.2,n:.6};let th=0,hist=[];
+for(const k of['N','B','n']){const el=$(k);const u=()=>{P[k]=+el.value;$('o'+k).textContent=k==='N'?P.N+' vòng':k==='B'?P.B.toFixed(2)+' T':P.n.toFixed(1)+' vòng/s'};el.oninput=u;u()}
+const view=$('view'),cv=$('cv');let R=null;
+if(window.THREE){
+ const r=new THREE.WebGLRenderer({canvas:cv,antialias:true});r.setPixelRatio(Math.min(devicePixelRatio,2));r.outputEncoding=THREE.sRGBEncoding;r.shadowMap.enabled=true;
+ const sc=new THREE.Scene();sc.background=new THREE.Color(0x56667a);sc.fog=new THREE.Fog(0x56667a,16,40);
+ sc.add(new THREE.HemisphereLight(0xe6eeff,0x3a4452,.75));const dl=new THREE.DirectionalLight(0xffffff,1);dl.position.set(5,10,7);dl.castShadow=true;sc.add(dl);
+ const M=(c,m,ro,o)=>new THREE.MeshStandardMaterial(Object.assign({color:c,metalness:m,roughness:ro},o||{}));
+ const add=(g,m,x,y,z,p)=>{const o=new THREE.Mesh(g,m);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;(p||sc).add(o);return o};
+ const fl=add(new THREE.PlaneGeometry(80,80),M(0x52627a,0,.95),0,0,0);fl.rotation.x=-Math.PI/2;
+ const gh=new THREE.GridHelper(80,80,0x75879d,0x687a90);gh.position.y=.01;sc.add(gh);
+ add(new THREE.BoxGeometry(8,.4,5),M(0xf1c46b,0,.6),0,.2,0);
+ add(new THREE.BoxGeometry(2.4,2.4,.7),M(0xd51f2b,.3,.3),0,2,-1.75);add(new THREE.BoxGeometry(2.4,2.4,.7),M(0x2f74d9,.3,.3),0,2,1.75);
+ add(new THREE.BoxGeometry(2.4,.4,4.2),M(0x9aa5b1,.8,.35),0,.6,0);
+ const lab=(t,x,y,z)=>{const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d');g.fillStyle='#fff';g.font='800 90px Arial';g.textAlign='center';g.textBaseline='middle';g.fillText(t,64,70);const m=new THREE.Mesh(new THREE.PlaneGeometry(.8,.8),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c),transparent:true}));m.position.set(x,y,z);m.rotation.x=-Math.PI/2;sc.add(m)};
+ lab('N',0,3.22,-1.75);lab('S',0,3.22,1.75);
+ const rot=new THREE.Group();rot.position.set(0,2,0);sc.add(rot);
+ const cu=M(0xd27a3a,.9,.28);
+ const path=new THREE.CurvePath(),P3=(x,y)=>new THREE.Vector3(x,y,0),pts=[[-1,-.9],[1,-.9],[1,.9],[-1,.9],[-1,-.9]];
+ for(let i=0;i<4;i++)path.add(new THREE.LineCurve3(P3(...pts[i]),P3(...pts[i+1])));
+ for(const dz of[-.05,0,.05]){const t=add(new THREE.TubeGeometry(path,80,.05,8,true),cu,0,0,dz,rot)}
+ const ax=add(new THREE.CylinderGeometry(.06,.06,4.6,12),M(0xe3e8ee,.9,.2),-.9,0,0,rot);ax.rotation.z=Math.PI/2;
+ for(const x of[-2.2,-2.6]){const rg=add(new THREE.CylinderGeometry(.28,.28,.14,28),M(0xd8ab4f,.9,.25),x,0,0,rot);rg.rotation.z=Math.PI/2}
+ for(const x of[-2.2,-2.6]){add(new THREE.BoxGeometry(.14,1.4,.14),M(0x2b3038,.4,.5),x,1.1,0)}
+ for(const x of[-3.1,1.4]){add(new THREE.CylinderGeometry(.08,.08,1.6,12),M(0xe3e8ee,.9,.2),x,1.2,0)}
+ const bulbM=M(0xfff3c4,.1,.2,{emissive:0xffd54a,emissiveIntensity:.1});const bulb=add(new THREE.SphereGeometry(.3,24,16),bulbM,-3.2,1.1,1.6);
+ add(new THREE.CylinderGeometry(.16,.2,.4,16),M(0x2b3038,.5,.4),-3.2,.6,1.6);
+ const bl=new THREE.PointLight(0xffd35a,0,5);bl.position.set(-3.2,1.3,1.6);sc.add(bl);
+ const fieldM=new THREE.MeshBasicMaterial({color:0x8fd3ff,transparent:true,opacity:.45});
+ for(const x of[-.7,0,.7])for(const y of[1.4,2,2.6]){const l=add(new THREE.CylinderGeometry(.015,.015,2.8,6),fieldM,x,y,0);l.rotation.x=Math.PI/2;l.castShadow=false}
+ const cam=new THREE.PerspectiveCamera(38,1,.1,100);cam.position.set(6,5,7);
+ const ctl=new THREE.OrbitControls(cam,cv);ctl.target.set(-.5,1.8,0);ctl.enableDamping=true;ctl.maxPolarAngle=Math.PI*.47;ctl.update();
+ new ResizeObserver(()=>{const w=view.clientWidth,h=view.clientHeight;r.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}).observe(view);
+ R={upd(e,E0){rot.rotation.x=th;const k=E0>0?Math.abs(e)/E0:0;bulbM.emissiveIntensity=.1+2.5*k;bl.intensity=1.4*k;ctl.update();r.render(sc,cam)}};
+}else{const c=cv.getContext('2d');R={upd(e,E0){const d=Math.min(devicePixelRatio||1,2),w=view.clientWidth,h=view.clientHeight;if(cv.width!==w*d){cv.width=w*d;cv.height=h*d}c.setTransform(d,0,0,d,0,0);c.fillStyle='#56667a';c.fillRect(0,0,w,h);
+ const cx=w/2,cy=h/2,s=Math.min(w,h)/6;c.fillStyle='#d51f2b';c.fillRect(cx-2.6*s,cy-1.4*s,s,2.8*s);c.fillStyle='#2f74d9';c.fillRect(cx+1.6*s,cy-1.4*s,s,2.8*s);c.fillStyle='#fff';c.font='800 '+(s*.6|0)+'px Arial';c.textAlign='center';c.fillText('N',cx-2.1*s,cy+s*.2);c.fillText('S',cx+2.1*s,cy+s*.2);
+ c.strokeStyle='rgba(143,211,255,.7)';c.lineWidth=2;c.lineCap='butt';c.setLineDash([6,6]);for(const y of[-.8,0,.8]){c.beginPath();c.moveTo(cx-1.6*s,cy+y*s);c.lineTo(cx+1.6*s,cy+y*s);c.stroke()}c.setLineDash([]);
+ const a=s*1.1,px=Math.sin(th)*a,py=Math.cos(th)*a;c.strokeStyle='#d27a3a';c.lineWidth=s*.12;c.lineCap='round';c.beginPath();c.moveTo(cx-px,cy-py);c.lineTo(cx+px,cy+py);c.stroke();
+ const k=E0>0?Math.abs(e)/E0:0,g=c.createRadialGradient(cx,cy+2.1*s,0,cx,cy+2.1*s,s);g.addColorStop(0,'rgba(255,220,90,'+(.8*k)+')');g.addColorStop(1,'rgba(255,220,90,0)');c.fillStyle=g;c.fillRect(cx-s,cy+1.1*s,2*s,2*s);c.fillStyle='#fff3c4';c.beginPath();c.arc(cx,cy+2.1*s,s*.22,0,7);c.fill();
+ c.fillStyle='#fff';c.font='13px Arial';c.fillText('Nhìn dọc trục quay (bản 2D)',cx,h-12)}}}
+const g=$('g'),gx=g.getContext('2d');let last=performance.now(),acc=0;
+function graph(){const d=Math.min(devicePixelRatio||1,2),w=g.clientWidth,h=g.clientHeight;if(g.width!==w*d){g.width=w*d;g.height=h*d}gx.setTransform(d,0,0,d,0,0);gx.clearRect(0,0,w,h);
+ const E0=P.N*P.B*S*2*Math.PI*P.n,mx=Math.max(1,E0)*1.1;gx.strokeStyle='#e2eafa';gx.beginPath();gx.moveTo(0,h/2);gx.lineTo(w,h/2);gx.stroke();
+ const draw=(k,c,sc)=>{gx.strokeStyle=c;gx.lineWidth=2.5;gx.beginPath();hist.forEach((p,i)=>{const x=w-(hist.length-1-i)*2,y=h/2-p[k]*sc;i?gx.lineTo(x,y):gx.moveTo(x,y)});gx.stroke()};
+ draw(1,'#b92462',h*.42);draw(0,'#285ee8',h*.45/mx);gx.fillStyle='#51627f';gx.font='12px Arial';gx.fillText('±'+mx.toFixed(1)+' V',6,14)}
+function loop(t){const dt=Math.min(.05,(t-last)/1000);last=t;const w=2*Math.PI*P.n;th+=w*dt;
+ const E0=P.N*P.B*S*w,e=E0*Math.sin(th),phi=Math.cos(th);acc+=dt;if(acc>.03){acc=0;hist.push([e,phi]);if(hist.length>400)hist.shift()}
+ $('hud').innerHTML='<div><small>Tần số f</small><b>'+P.n.toFixed(1)+' Hz</b></div><div><small>E₀</small><b>'+E0.toFixed(2)+' V</b></div><div><small>E hiệu dụng</small><b>'+(E0/Math.SQRT2).toFixed(2)+' V</b></div><div><small>e lúc này</small><b>'+e.toFixed(2)+' V</b></div>';
+ if(R)R.upd(e,E0);graph();requestAnimationFrame(loop)}
+requestAnimationFrame(loop);
+}
+</script></body></html>

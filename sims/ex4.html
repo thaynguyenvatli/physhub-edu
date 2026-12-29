@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Con lắc lò xo và năng lượng</title>
+<style>
+*{box-sizing:border-box;min-width:0}
+body{margin:0;font:15px/1.5 Inter,"Segoe UI",Arial,sans-serif;color:#122443;background:linear-gradient(145deg,#f9fbff,#edf5ff);min-height:100vh}
+.app{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:12px;padding:12px}
+@media(max-width:760px){.app{grid-template-columns:minmax(0,1fr)}}
+.main{display:grid;gap:12px;align-content:start}
+.view{position:relative;height:230px;border-radius:18px;overflow:hidden;background:#56667a}
+.gr{position:relative;height:200px;background:#fff;border:1px solid #dbe5f5;border-radius:18px}
+.view canvas,.gr canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.side{display:flex;flex-direction:column;gap:10px}
+.card{background:#fff;border:1px solid #dbe5f5;border-radius:16px;padding:14px}
+h1{font-size:18px;margin:0 0 4px;color:#172e55}p{margin:0;color:#51627f;font-size:13px}
+label{display:flex;justify-content:space-between;font-size:13px;font-weight:600;margin-top:8px}label b{color:#2453c7}
+input[type=range]{width:100%;accent-color:#285ee8}
+.f{margin-top:10px;padding:8px 10px;border-radius:4px 12px 12px;border-left:4px solid #f6c945;background:linear-gradient(120deg,#8c1748,#b92462);color:#fff18b;font-weight:600;font-size:13px}
+.row{display:flex;gap:8px;margin-top:10px}
+button{flex:1;min-height:40px;border-radius:11px;border:1px solid #2455ce;background:linear-gradient(115deg,#285ee8,#477df3);color:#fff;font-weight:600;cursor:pointer}
+button.s{background:#f3f7ff;border-color:#e2eafa;color:#303b50}
+.e{display:grid;gap:8px}.e .t{display:flex;justify-content:space-between;font-size:13px}.e .t b{font-variant-numeric:tabular-nums}
+.bar{height:12px;border-radius:9px;background:#e8eef9;overflow:hidden;margin-top:3px}.bar i{display:block;height:100%;border-radius:9px}
+.nums{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}.nums div{background:#f5f8ff;border-radius:10px;padding:6px 8px}.nums small{display:block;color:#51627f;font-size:12px}.nums b{font-size:16px}
+</style></head><body>
+<div class="app">
+ <div class="main">
+  <div class="view" id="view"><canvas id="cv"></canvas></div>
+  <div class="gr" id="grw"><canvas id="g"></canvas></div>
+ </div>
+ <div class="side">
+  <div class="card"><h1>Con lắc lò xo nằm ngang</h1><p>Kéo vật lệch khỏi vị trí cân bằng rồi thả. Bỏ qua ma sát: động năng và thế năng chuyển hóa qua lại, cơ năng không đổi.</p>
+   <label>Độ cứng k <b id="ok"></b></label><input id="k" type="range" min="10" max="100" step="5" value="40">
+   <label>Khối lượng m <b id="om"></b></label><input id="m" type="range" min="0.1" max="1" step="0.05" value="0.4">
+   <label>Biên độ A <b id="oA"></b></label><input id="A" type="range" min="2" max="10" step="0.5" value="6">
+   <div class="row"><button id="go">Tạm dừng</button><button class="s" id="rs">Thả lại</button></div>
+   <div class="f">x = A·cos(ωt) · ω = √(k/m) · W = ½kA²</div>
+  </div>
+  <div class="card e" id="en"></div>
+ </div>
+</div>
+<script>
+{
+const $=id=>document.getElementById(id);const P={k:40,m:.4,A:6};let t=0,run=true,hist=[];
+const fm=(v,d)=>v.toFixed(d).replace('.',',');
+for(const q of['k','m','A']){const el=$(q),u=()=>{P[q]=+el.value;$('o'+q).textContent=q==='k'?P.k+' N/m':q==='m'?fm(P.m,2)+' kg':fm(P.A,1)+' cm';t=0;hist=[]};el.oninput=u;u()}
+$('go').onclick=e=>{run=!run;e.target.textContent=run?'Tạm dừng':'Tiếp tục'};$('rs').onclick=()=>{t=0;hist=[]};
+const fit=c=>{const d=Math.min(devicePixelRatio||1,2),w=c.clientWidth,h=c.clientHeight;if(c.width!==Math.round(w*d)){c.width=w*d;c.height=h*d}const x=c.getContext('2d');x.setTransform(d,0,0,d,0,0);return[x,w,h]};
+function scene(X){const[x,w,h]=fit($('cv'));const g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,'#5d6d82');g.addColorStop(1,'#46556a');x.fillStyle=g;x.fillRect(0,0,w,h);
+ x.strokeStyle='rgba(255,255,255,.07)';for(let i=0;i<w;i+=26){x.beginPath();x.moveTo(i,0);x.lineTo(i,h);x.stroke()}
+ const fy=h-50,cx=w*.55,s=Math.min(w*.035,18);
+ x.fillStyle='#f1c46b';x.fillRect(20,fy,w-40,22);x.fillStyle='#c99a45';x.fillRect(20,fy+18,w-40,4);
+ x.fillStyle='#cfd6de';x.fillRect(24,fy-110,18,110);
+ const bx=cx+X*s,bw=70,bh=60;
+ x.strokeStyle='#e3e8ee';x.lineWidth=3;x.beginPath();const y0=fy-bh/2,n=14,L=bx-bw/2-42;x.moveTo(42,y0);for(let i=1;i<=n;i++){x.lineTo(42+L*(i-.5)/n,y0+(i%2?-13:13))}x.lineTo(bx-bw/2,y0);x.stroke();
+ const bg=x.createLinearGradient(0,fy-bh,0,fy);bg.addColorStop(0,'#f45a62');bg.addColorStop(.5,'#d3202a');bg.addColorStop(1,'#9c111a');x.fillStyle=bg;x.beginPath();x.roundRect?x.roundRect(bx-bw/2,fy-bh,bw,bh,10):x.rect(bx-bw/2,fy-bh,bw,bh);x.fill();
+ x.fillStyle='#fff';x.font='700 14px Arial';x.textAlign='center';x.fillText('m',bx,fy-bh/2+5);
+ x.setLineDash([5,5]);x.strokeStyle='rgba(255,241,139,.9)';x.lineWidth=1.5;for(const v of[-P.A,0,P.A]){x.beginPath();x.moveTo(cx+v*s,fy-bh-24);x.lineTo(cx+v*s,fy);x.stroke()}x.setLineDash([]);
+ x.fillStyle='#fff18b';x.font='12px Arial';x.fillText('−A',cx-P.A*s,fy-bh-30);x.fillText('O',cx,fy-bh-30);x.fillText('+A',cx+P.A*s,fy-bh-30);
+ x.fillStyle='#fff';x.textAlign='left';x.font='600 13px Arial';x.fillText('x = '+fm(X,2)+' cm',w-130,24)}
+function graph(){const[x,w,h]=fit($('g'));x.clearRect(0,0,w,h);const l=34,mx=10;x.strokeStyle='#e2eafa';x.beginPath();x.moveTo(l,h/2);x.lineTo(w-8,h/2);x.stroke();
+ x.fillStyle='#51627f';x.font='12px Arial';x.fillText('x (cm) theo thời gian',l,14);x.fillText('+10',4,22);x.fillText('0',20,h/2+4);x.fillText('−10',4,h-8);
+ x.strokeStyle='#285ee8';x.lineWidth=2.5;x.beginPath();hist.forEach((v,i)=>{const X=l+i*(w-l-8)/400,Y=h/2-v/mx*(h/2-14);i?x.lineTo(X,Y):x.moveTo(X,Y)});x.stroke()}
+let last=performance.now(),acc=0;
+function loop(n){const dt=Math.min(.05,(n-last)/1000);last=n;if(run)t+=dt;
+ const w=Math.sqrt(P.k/P.m),A=P.A/100,X=A*Math.cos(w*t),V=-A*w*Math.sin(w*t),Wt=.5*P.k*X*X,Wd=.5*P.m*V*V,W=.5*P.k*A*A;
+ if(run){acc+=dt;if(acc>.02){acc=0;hist.push(X*100);if(hist.length>400)hist.shift()}}
+ scene(X*100);graph();
+ $('en').innerHTML=[['Động năng Wđ',Wd,'#1f9d6b'],['Thế năng đàn hồi Wt',Wt,'#285ee8'],['Cơ năng W',W,'#b92462']].map(r=>'<div><div class="t"><span>'+r[0]+'</span><b>'+fm(r[1]*1000,1)+' mJ</b></div><div class="bar"><i style="width:'+(100*r[1]/W).toFixed(1)+'%;background:'+r[2]+'"></i></div></div>').join('')+
+  '<div class="nums"><div><small>Chu kì T</small><b>'+fm(2*Math.PI/w,2)+' s</b></div><div><small>Tần số góc ω</small><b>'+fm(w,1)+' rad/s</b></div><div><small>v lúc này</small><b>'+fm(V,2)+' m/s</b></div><div><small>v cực đại</small><b>'+fm(A*w,2)+' m/s</b></div></div>';
+ requestAnimationFrame(loop)}
+requestAnimationFrame(loop);
+}
+</script></body></html>

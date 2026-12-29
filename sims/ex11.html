@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Quán tính khi xe chạy</title><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"><style>*{box-sizing:border-box;min-width:0}
+body{margin:0;font:15px/1.5 Inter,"Segoe UI",Arial,sans-serif;color:#0f1e3d;background:radial-gradient(at 10% 0%,#dfeaff,transparent 50%),radial-gradient(at 100% 60%,#efe6ff,transparent 45%),#f2f6fc;min-height:100vh}
+.app{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:14px;padding:14px}
+@media(max-width:780px){.app{grid-template-columns:minmax(0,1fr)}}
+.main{display:grid;gap:14px;align-content:start}
+.stage{position:relative;border-radius:22px;background:#fff;border:1px solid #d5e0f0;box-shadow:0 4px 0 #dbe5f3;overflow:hidden}
+.view{position:relative;height:400px}
+.view canvas,.gr canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px 12px;border-top:1px solid #e6edf8;background:linear-gradient(180deg,#fbfdff,#f3f7fd)}
+.bar .st{display:none}
+.ctl{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.hud{position:absolute;right:12px;top:12px;justify-content:flex-end;max-width:70%;display:flex;gap:8px;flex-wrap:wrap;pointer-events:none}
+.hud div{background:#fff;border:1.5px solid #d5e0f0;border-radius:12px;padding:5px 12px;box-shadow:0 3px 0 #dbe5f3}
+.hud small{display:block;color:#64748b;font-size:12px;font-weight:600}
+.hud b{font-size:18px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.gr{position:relative;height:200px;background:#fff;border:1px solid #dce6f5;border-radius:20px;box-shadow:0 4px 0 #dbe5f3}
+.side{display:flex;flex-direction:column;gap:12px}
+.sec{background:#fff;border:1px solid #d5e0f0;border-radius:18px;padding:14px;box-shadow:0 3px 0 #dbe5f3}
+.sh{margin:0 0 10px;font-size:12px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:#64748b}
+h1{font-size:19px;margin:0 0 4px;color:#0f1e3d}p{margin:0;color:#4b5b78;font-size:13px}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px}
+.seg.w{grid-auto-flow:row;grid-template-columns:1fr 1fr}
+.pill{min-height:40px;padding:0 6px;white-space:nowrap;border-radius:12px;border:1px solid #dbe4f2;background:linear-gradient(180deg,#fff,#eef3fa);color:#1e2a44;font:700 13px Inter,'Segoe UI',Arial;cursor:pointer;box-shadow:0 2px 0 #d3ddec;transition:transform .1s}
+.pill:active{transform:translateY(1px);box-shadow:none}
+.pill.on{background:linear-gradient(180deg,#ffb23e,#ff7a00);border-color:#f07000;color:#fff;box-shadow:0 3px 0 #c2410c,inset 0 1px 0 rgba(255,255,255,.45)}
+.go:active,.ghost:active{transform:translateY(2px);box-shadow:none}
+.go{min-height:46px;flex:1;border-radius:14px;border:1px solid #059669;background:linear-gradient(180deg,#34d399,#059669);color:#fff;font:800 15px Inter,'Segoe UI',Arial;cursor:pointer;box-shadow:0 4px 0 #047857,inset 0 1px 0 rgba(255,255,255,.4)}
+.go.alt{border-color:#e11d48;background:linear-gradient(180deg,#fb7185,#e11d48);box-shadow:0 4px 0 #9f1239,inset 0 1px 0 rgba(255,255,255,.4)}
+.ghost{min-height:46px;flex:1;border-radius:14px;border:1px solid #dbe4f2;background:linear-gradient(180deg,#fff,#eef3fa);color:#1e2a44;font:700 14px Inter,'Segoe UI',Arial;cursor:pointer;box-shadow:0 2px 0 #d3ddec}
+.row{display:flex;gap:8px}
+.sm{min-height:34px;padding:0 12px;border-radius:10px;font:700 12px Inter,'Segoe UI',Arial;cursor:pointer;border:1px solid #dbe4f2;background:#fff;color:#1e2a44}
+.sm.play{background:linear-gradient(180deg,#38bdf8,#0284c7);border-color:#0284c7;color:#fff;box-shadow:0 3px 0 #075985}
+.sm.on{background:#0f1e3d;border-color:#0f1e3d;color:#fff}
+.sl{margin-top:4px}
+.sl label{display:flex;justify-content:space-between;align-items:baseline;font-size:14px;font-weight:600;color:#1e2a44}
+.sl label b{font-size:18px;font-weight:800;font-variant-numeric:tabular-nums;color:var(--c)}
+.sl+.sl{margin-top:12px}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:30px;background:transparent;--p:50%}
+input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:9px;background:linear-gradient(90deg,var(--c) var(--p),#e3e9f3 var(--p))}
+input[type=range]::-moz-range-track{height:8px;border-radius:9px;background:linear-gradient(90deg,var(--c) var(--p),#e3e9f3 var(--p))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;margin-top:-8px;border-radius:50%;background:#fff;border:5px solid var(--c);box-shadow:0 2px 0 rgba(15,30,61,.25)}
+input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:#fff;border:5px solid var(--c)}
+.tgl{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:42px;padding:0 4px;font-size:14px;font-weight:600;color:#1e2a44;cursor:pointer}
+.tgl input{position:absolute;opacity:0}
+.tgl i{width:44px;height:24px;border-radius:99px;background:#d5deeb;position:relative;flex:none;transition:.2s}
+.tgl i::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:.2s}
+.tgl input:checked+i{background:linear-gradient(90deg,#22d3ee,#0ea5e9)}.tgl input:checked+i::after{left:23px}
+.f{padding:10px 12px;border-radius:14px;background:linear-gradient(120deg,#1e1b4b,#4338ca);color:#fde68a;font-weight:700;font-size:13px;box-shadow:0 3px 0 #1e1b4b}
+.nums{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.nums div{border-radius:12px;padding:8px 10px;background:linear-gradient(180deg,#f7faff,#eef4fc);border:1px solid #e3ebf7}
+.nums small{display:block;color:#64748b;font-size:11px;font-weight:700}
+.nums b{font-size:17px;font-variant-numeric:tabular-nums}
+:focus-visible{outline:3px solid #f59e0b;outline-offset:2px}
+[hidden]{display:none!important}
+
+.view{height:420px}
+</style></head><body>
+<div class="app">
+ <div class="main">
+  <div class="stage"><div class="view"><canvas id="cv"></canvas><div class="hud" id="hud"></div></div><div class="bar"><span class="st" id="st"></span><div class="ctl"><button class="sm play" id="pz">Tạm dừng</button><button class="sm" id="stp" title="Chạy thêm một bước">+Δt</button><button class="sm spd on" data-s="1">1×</button><button class="sm spd" data-s="0.5">0,5×</button><button class="sm spd" data-s="0.25">0,25×</button><button class="sm spd" data-s="0.1">0,1×</button></div></div></div>
+  <div class="gr"><canvas id="g"></canvas></div>
+ </div>
+ <div class="side">
+  <div class="sec"><h1>Quán tính khi xe chạy</h1><p>Mọi vật có xu hướng giữ nguyên vận tốc. Khi xe đột ngột tăng tốc hay phanh, hành khách, quả nặng treo và quả bóng trong xe phản ứng thế nào?</p></div>
+  <div class="sec"><p class="sh">Tình huống</p><div class="seg" id="sMode"><button class="pill on" data-v="start">Xuất phát</button><button class="pill" data-v="cruise">Đi đều</button><button class="pill" data-v="brake">Phanh gấp</button></div>
+   <div class="row" style="margin-top:10px"><button class="go" id="go">Cho xe chạy</button><button class="ghost" id="rs">Đặt lại</button></div></div>
+  <div class="sec"><p class="sh">Thông số</p>
+   <div class="sl" style="--c:#f59e0b"><label>Độ lớn gia tốc của xe<b id="oA"></b></label><input id="A" type="range" min="1" max="8" step="0.5" value="4"></div></div>
+  <div class="sec"><p class="sh">Hiển thị quan sát</p>
+   <label class="tgl">Hành khách bám tay vịn<input type="checkbox" id="hold"><i></i></label>
+   <label class="tgl">Vectơ gia tốc của xe<input type="checkbox" id="vec" checked><i></i></label>
+   <label class="tgl">Quả bóng trên sàn xe<input type="checkbox" id="bl" checked><i></i></label></div>
+  <div class="f">Định luật I Newton: vật giữ nguyên vận tốc khi hợp lực tác dụng bằng 0. Quán tính là xu hướng bảo toàn vận tốc đó.</div>
+  <div class="sec"><p class="sh">Kết quả</p><div class="nums" id="nums"></div></div>
+ </div>
+</div>
+<script>
+{
+const $=id=>document.getElementById(id),fm=(v,d)=>(isFinite(v)?v:0).toFixed(d).replace('.',',');
+const fit=c=>{const d=Math.min(devicePixelRatio||1,2),w=c.clientWidth,h=c.clientHeight;if(c.width!==Math.round(w*d)||c.height!==Math.round(h*d)){c.width=Math.round(w*d);c.height=Math.round(h*d)}const x=c.getContext('2d');x.setTransform(d,0,0,d,0,0);return[x,w,h]};
+let SPEED=1,PAUSED=false,STEPQ=0;
+function toolbar(onPause){document.querySelectorAll('.spd').forEach(b=>b.onclick=()=>{SPEED=+b.dataset.s;document.querySelectorAll('.spd').forEach(o=>o.classList.toggle('on',o===b))});
+ const p=$('pz');if(p)p.onclick=()=>{PAUSED=!PAUSED;p.textContent=PAUSED?'Tiếp tục':'Tạm dừng';onPause&&onPause(PAUSED)};const s=$('stp');if(s)s.onclick=()=>{STEPQ++}}
+function tick(dt){if(STEPQ>0){STEPQ--;return 1/30}return PAUSED?0:dt*SPEED}
+function slider(id,f,cb){const el=$(id),u=()=>{el.style.setProperty('--p',(100*(el.value-el.min)/(el.max-el.min))+'%');$('o'+id).textContent=f(+el.value);cb(+el.value)};el.addEventListener('input',u);u();return u}
+function seg(id,cb){const g=$(id);g.querySelectorAll('.pill').forEach(b=>b.addEventListener('click',()=>{g.querySelectorAll('.pill').forEach(o=>o.classList.toggle('on',o===b));cb(b.dataset.v)}))}
+function stageBg(x,w,h){const g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,'#f7faff');g.addColorStop(1,'#e8f0fb');x.fillStyle=g;x.fillRect(0,0,w,h);
+ x.fillStyle='rgba(80,120,190,.16)';for(let i=12;i<w;i+=24)for(let j=12;j<h;j+=24){x.beginPath();x.arc(i,j,1.1,0,7);x.fill()}}
+function glow(x,c,b,fn){x.save();fn();x.restore()}
+function ball(x,X,Y,r,c1,c2){x.fillStyle='rgba(15,30,61,.12)';x.beginPath();x.ellipse(X+r*.25,Y+r*.9,r*.8,r*.25,0,0,7);x.fill();const g=x.createRadialGradient(X-r*.4,Y-r*.45,r*.1,X,Y,r);g.addColorStop(0,'#fff');g.addColorStop(.28,c1);g.addColorStop(1,c2);x.fillStyle=g;x.beginPath();x.arc(X,Y,r,0,7);x.fill();x.strokeStyle=c2;x.lineWidth=1.5;x.stroke()}
+function bead(x,X,Y,r,c,a){x.save();x.globalAlpha=a??.85;x.fillStyle=c;x.beginPath();x.arc(X,Y,r,0,7);x.fill();x.globalAlpha=Math.min(1,(a??.85)+.2);x.strokeStyle='#fff';x.lineWidth=1.5;x.stroke();x.restore()}
+function arrow(x,x0,y0,x1,y1,c,lab,w){const a=Math.atan2(y1-y0,x1-x0),L=Math.hypot(x1-x0,y1-y0);if(L<4)return;w=w||4;glow(x,c,10,()=>{x.lineCap='round';x.strokeStyle='#fff';x.lineWidth=w+4;x.beginPath();x.moveTo(x0,y0);x.lineTo(x1-12*Math.cos(a),y1-12*Math.sin(a));x.stroke();x.strokeStyle=x.fillStyle=c;x.lineWidth=w;x.beginPath();x.moveTo(x0,y0);x.lineTo(x1-12*Math.cos(a),y1-12*Math.sin(a));x.stroke();x.beginPath();x.moveTo(x1,y1);x.lineTo(x1-16*Math.cos(a-.42),y1-16*Math.sin(a-.42));x.lineTo(x1-16*Math.cos(a+.42),y1-16*Math.sin(a+.42));x.closePath();x.fill()});
+ if(lab)tag(x,lab,x1+12*Math.cos(a)+(Math.cos(a)>=0?14:-14),y1+12*Math.sin(a),c)}
+function tag(x,t,X,Y,c,dark){x.save();x.font='700 13px Inter,"Segoe UI",Arial';const w=x.measureText(t).width+16;x.fillStyle=dark?c:'#fff';x.beginPath();x.roundRect?x.roundRect(X-w/2,Y-12,w,24,12):x.rect(X-w/2,Y-12,w,24);x.fill();x.shadowBlur=0;x.lineWidth=2;x.strokeStyle=c;x.stroke();x.fillStyle=dark?'#fff':c;x.textAlign='center';x.textBaseline='middle';x.fillText(t,X,Y+1);x.restore()}
+function slab(x,X,Y,W,H,c1,c2){const g=x.createLinearGradient(0,Y,0,Y+H);g.addColorStop(0,c1);g.addColorStop(1,c2);x.save();x.fillStyle=g;x.beginPath();x.roundRect?x.roundRect(X,Y,W,H,8):x.rect(X,Y,W,H);x.fill();x.restore();x.fillStyle='rgba(255,255,255,.45)';x.fillRect(X+6,Y+2,W-12,2)}
+function plot(c,series,opt){const[x,w,h]=fit(c);x.clearRect(0,0,w,h);const l=46,r=14,t=30,b=26,pw=w-l-r,ph=h-t-b;
+ const X=v=>l+pw*(v-opt.x0)/(opt.x1-opt.x0),Y=v=>t+ph*(1-(v-opt.y0)/(opt.y1-opt.y0));
+ x.font='600 11px Inter,"Segoe UI",Arial';x.fillStyle='#64748b';x.strokeStyle='#edf2f9';x.lineWidth=1;
+ for(let i=0;i<=4;i++){const v=opt.y0+(opt.y1-opt.y0)*i/4,yy=Y(v);x.beginPath();x.moveTo(l,yy);x.lineTo(l+pw,yy);x.stroke();x.textAlign='right';x.fillText(fm(v,opt.yd||0),l-6,yy+4)}
+ x.textAlign='center';for(let i=0;i<=4;i++){const v=opt.x0+(opt.x1-opt.x0)*i/4;x.fillText(fm(v,1),X(v),h-8)}
+ x.textAlign='left';x.fillStyle='#0f1e3d';x.font='800 12px Inter,"Segoe UI",Arial';x.fillText(opt.title,l,18);
+ if(opt.y0<0&&opt.y1>0){x.strokeStyle='#c9d6ea';x.beginPath();x.moveTo(l,Y(0));x.lineTo(l+pw,Y(0));x.stroke()}
+ for(const s of series){if(!s.p.length)continue;glow(x,s.c,8,()=>{x.strokeStyle=s.c;x.lineWidth=3;x.lineJoin='round';x.setLineDash(s.dash||[]);x.beginPath();s.p.forEach((q,i)=>i?x.lineTo(X(q[0]),Y(q[1])):x.moveTo(X(q[0]),Y(q[1])));x.stroke()});
+  const q=s.p[s.p.length-1];if(s.dot){x.fillStyle='#fff';x.strokeStyle=s.c;x.lineWidth=3;x.beginPath();x.arc(X(q[0]),Y(q[1]),6,0,7);x.fill();x.stroke()}}}
+function feather(x,X,Y,s,rot,al){x.save();x.globalAlpha=al??1;x.translate(X,Y);x.rotate(rot||0);x.scale(s,s);
+ const vane=()=>{x.beginPath();x.moveTo(-36,0);x.bezierCurveTo(-30,-13,-6,-17,16,-9);x.quadraticCurveTo(24,-5,26,-1);x.lineTo(26,1);x.quadraticCurveTo(20,8,10,9);x.bezierCurveTo(-8,11,-28,8,-36,0);x.closePath()};
+ const g=x.createLinearGradient(-36,0,26,0);g.addColorStop(0,'#0e7490');g.addColorStop(.2,'#06b6d4');g.addColorStop(.6,'#a5f3fc');g.addColorStop(1,'#f0fdff');
+ vane();x.fillStyle=g;x.fill();
+ x.save();vane();x.clip();x.strokeStyle='rgba(255,255,255,.75)';x.lineWidth=.8;
+ for(let i=0;i<26;i++){const px=-34+i*2.3;x.beginPath();x.moveTo(px,0);x.quadraticCurveTo(px+2,-7,px+7,-16);x.moveTo(px,0);x.quadraticCurveTo(px+2,6,px+6,12);x.stroke()}
+ x.strokeStyle='rgba(8,51,68,.35)';x.lineWidth=1;for(let i=0;i<5;i++){const px=-24+i*7;x.beginPath();x.moveTo(px,-.5);x.quadraticCurveTo(px+3,-7,px+8,-14);x.stroke()}
+ const eye=x.createRadialGradient(-26,0,0,-26,0,7);eye.addColorStop(0,'#1e3a8a');eye.addColorStop(.5,'#0891b2');eye.addColorStop(1,'rgba(8,145,178,0)');x.fillStyle=eye;x.beginPath();x.ellipse(-26,0,8,5,0,0,7);x.fill();x.restore();
+ x.fillStyle='#f8fafc';x.beginPath();x.moveTo(-6,-15.5);x.lineTo(-2,-8);x.lineTo(1,-15);x.closePath();x.fill();x.beginPath();x.moveTo(6,9.5);x.lineTo(9,4);x.lineTo(12,9);x.closePath();x.fill();
+ vane();x.strokeStyle='#0e7490';x.lineWidth=1.1;x.stroke();
+ x.strokeStyle='#f8fafc';x.lineWidth=2.2;x.lineCap='round';x.beginPath();x.moveTo(-40,1.5);x.quadraticCurveTo(-6,-1.5,26,0);x.stroke();
+ x.strokeStyle='#0e7490';x.lineWidth=.8;x.beginPath();x.moveTo(-40,1.5);x.quadraticCurveTo(-6,-1.5,26,0);x.stroke();
+ x.strokeStyle='#cbd5e1';x.lineWidth=3;x.beginPath();x.moveTo(26,0);x.lineTo(38,1.5);x.stroke();
+ x.strokeStyle='rgba(165,243,252,.9)';x.lineWidth=.9;for(let i=0;i<6;i++){x.beginPath();x.moveTo(22-i,0);x.quadraticCurveTo(24-i,(i%2?-1:1)*6,20-i*1.5,(i%2?-1:1)*9);x.stroke()}
+ x.restore()}
+
+const g=9.8,P={A:4,mode:'start'},VMAX=15;let t=0,run=false,X=0,v=0,a=0,th=0,thd=0,ph=0,phd=0,bx=1.2,bv=0,hist=[];
+const v0=()=>P.mode==='start'?0:P.mode==='cruise'?12:VMAX;
+const reset=()=>{t=0;run=false;X=0;v=v0();a=0;th=0;thd=0;ph=0;phd=0;bx=1.2;bv=0;hist=[];$('go').textContent='Cho xe chạy'};
+slider('A',x=>fm(x,1)+' m/s²',x=>P.A=x);seg('sMode',m=>{P.mode=m;reset()});
+$('go').onclick=()=>{run=!run;$('go').textContent=run?'Dừng':'Tiếp tục'};$('rs').onclick=reset;toolbar();
+function carAcc(){if(P.mode==='start')return v<VMAX?P.A:0;if(P.mode==='brake')return t<1.2?0:(v>0?-P.A:0);return 0}
+function step(dt){const n=10,h=dt/n,Lp=.6,hold=$('hold').checked;
+ for(let i=0;i<n;i++){a=carAcc();v=Math.max(0,v+a*h);if(P.mode==='start')v=Math.min(v,VMAX);X+=v*h;t+=h;
+  const ta=-(g/Lp)*Math.sin(th)-(a/Lp)*Math.cos(th)-1.2*thd;thd+=ta*h;th+=thd*h;
+  const w0=hold?9:4.2,pa=-w0*w0*ph-(a/0.7)*(hold?.3:1)-(hold?6:2.6)*phd;phd+=pa*h;ph+=phd*h;ph=Math.max(-.55,Math.min(.55,ph));
+  bv+=(-(5/7)*a-.15*bv)*h;bx+=bv*h;if(bx<-1.7){bx=-1.7;bv=-bv*.5}if(bx>1.7){bx=1.7;bv=-bv*.5}}
+ hist.push([t,v*3.6]);if(t>12){run=false;$('go').textContent='Chạy lại'}}
+function person(x,X,Y,ang,hold){x.save();x.translate(X,Y);x.rotate(ang);
+ x.lineCap='round';x.strokeStyle='#1e3a8a';x.lineWidth=9;x.beginPath();x.moveTo(-5,0);x.lineTo(-3,-46);x.moveTo(6,0);x.lineTo(3,-46);x.stroke();
+ const sh=x.createLinearGradient(-16,0,16,0);sh.addColorStop(0,'#f97316');sh.addColorStop(1,'#ea580c');x.fillStyle=sh;x.beginPath();x.roundRect?x.roundRect(-15,-96,30,54,10):x.rect(-15,-96,30,54);x.fill();x.strokeStyle='#9a3412';x.lineWidth=1.5;x.stroke();
+ x.strokeStyle='#fdba74';x.lineWidth=7;x.beginPath();x.moveTo(8,-88);if(hold){x.lineTo(20,-118)}else{x.lineTo(14,-60)}x.stroke();
+ x.fillStyle='#fed7aa';x.strokeStyle='#c2410c';x.lineWidth=1.5;x.beginPath();x.arc(0,-110,13,0,7);x.fill();x.stroke();
+ x.fillStyle='#1f2937';x.beginPath();x.arc(0,-115,13,Math.PI*1.05,Math.PI*1.95);x.fill();x.fillStyle='#1f2937';x.beginPath();x.arc(6,-111,1.8,0,7);x.fill();x.restore()}
+function draw(){const[x,w,h]=fit($('cv'));stageBg(x,w,h);const sc=78,gy=h-58,cx=w/2,off=X*sc*.35;
+ x.fillStyle='#dbeafe';for(let i=-1;i<9;i++){const bxp=((i*170-off*.3)%(w+340)+w+340)%(w+340)-170,hh=60+((i*37)%5)*18;x.fillRect(bxp,gy-hh-40,90,hh)}
+ for(let i=-1;i<12;i++){const tx=((i*140-off)%(w+280)+w+280)%(w+280)-140;x.fillStyle='#a16207';x.fillRect(tx-4,gy-70,8,70);x.fillStyle='#22c55e';x.beginPath();x.arc(tx,gy-82,24,0,7);x.fill();x.strokeStyle='#15803d';x.lineWidth=1.5;x.stroke()}
+ slab(x,0,gy,w,58,'#475569','#1e293b');x.strokeStyle='#fde047';x.lineWidth=4;x.setLineDash([26,18]);x.lineDashOffset=off;x.beginPath();x.moveTo(0,gy+30);x.lineTo(w,gy+30);x.stroke();x.setLineDash([]);x.lineDashOffset=0;
+ const L=420,H=190,x0=cx-L/2,y0=gy-14-H;
+ const body=x.createLinearGradient(0,y0,0,y0+H);body.addColorStop(0,'#3b82f6');body.addColorStop(1,'#1d4ed8');x.fillStyle=body;x.beginPath();x.roundRect?x.roundRect(x0,y0,L,H,26):x.rect(x0,y0,L,H);x.fill();x.strokeStyle='#1e3a8a';x.lineWidth=2;x.stroke();
+ x.fillStyle='#f8fafc';x.beginPath();x.roundRect?x.roundRect(x0+14,y0+14,L-28,H-34,16):x.rect(x0+14,y0+14,L-28,H-34);x.fill();
+ x.fillStyle='#e0f2fe';for(let i=0;i<4;i++){x.fillRect(x0+30+i*95,y0+22,78,34)}x.strokeStyle='#bae6fd';x.lineWidth=2;for(let i=0;i<4;i++)x.strokeRect(x0+30+i*95,y0+22,78,34);
+ x.fillStyle='#fde047';x.beginPath();x.arc(x0+L-6,y0+H-48,7,0,7);x.fill();x.fillStyle='#ef4444';x.fillRect(x0-2,y0+H-60,6,18);
+ x.fillStyle='#cbd5e1';x.fillRect(x0+14,y0+H-26,L-28,6);x.fillStyle='#94a3b8';x.fillRect(x0+20,y0+18,L-40,4);
+ const fy=y0+H-26;
+ for(const wx of[x0+80,x0+L-80]){x.fillStyle='#0f172a';x.beginPath();x.arc(wx,gy-14,26,0,7);x.fill();x.fillStyle='#cbd5e1';x.beginPath();x.arc(wx,gy-14,11,0,7);x.fill();x.strokeStyle='#475569';x.lineWidth=3;const r=X/.36;for(let k=0;k<4;k++){const an=-r+k*Math.PI/2;x.beginPath();x.moveTo(wx,gy-14);x.lineTo(wx+10*Math.cos(an),gy-14+10*Math.sin(an));x.stroke()}}
+ const hold=$('hold').checked,px=x0+120;person(x,px,fy,ph,hold);if(hold){x.strokeStyle='#64748b';x.lineWidth=3;x.beginPath();x.moveTo(px+20,y0+22);x.lineTo(px+20,y0+46);x.stroke()}
+ const pvx=x0+300,pvy=y0+22,Lp=78,bxx=pvx+Lp*Math.sin(th),byy=pvy+Lp*Math.cos(th);x.strokeStyle='#334155';x.lineWidth=2.5;x.beginPath();x.moveTo(pvx,pvy);x.lineTo(bxx,byy);x.stroke();ball(x,bxx,byy,12,'#fca5a5','#b91c1c');x.setLineDash([4,4]);x.strokeStyle='#94a3b8';x.lineWidth=1.5;x.beginPath();x.moveTo(pvx,pvy);x.lineTo(pvx,pvy+Lp+14);x.stroke();x.setLineDash([]);
+ if($('bl').checked)ball(x,cx+bx*100,fy-11,11,'#86efac','#15803d');
+ if(ph<-.1)tag(x,'Ngả về phía sau',px,y0-18,'#e11d48',true);else if(ph>.1)tag(x,'Chúi về phía trước',px,y0-18,'#e11d48',true);
+ if(Math.abs(th)>.08)tag(x,'θ = '+fm(Math.abs(th)*180/Math.PI,0)+'°',pvx+60,y0-18,'#b91c1c');
+ if($('vec').checked&&Math.abs(a)>.01){arrow(x,cx,y0-48,cx+Math.sign(a)*(40+Math.abs(a)*14),y0-48,'#f59e0b','a xe');{const d=-Math.sign(a),sx=px+d*34;arrow(x,sx,fy-78,sx+d*(22+Math.abs(a)*5),fy-78,'#7c3aed','quán tính')}}
+ tag(x,'chiều chuyển động →',92,26,'#2563eb');
+ $('st').textContent=a>0?'Xe tăng tốc: vật trong xe có xu hướng giữ vận tốc cũ nên “lùi lại” so với xe.':a<0?'Xe phanh: vật trong xe có xu hướng tiếp tục chuyển động nên “lao về phía trước”.':'Xe đứng yên hoặc chuyển động thẳng đều: hợp lực bằng 0, các vật trong xe nằm yên.'}
+let last=performance.now();
+function loop(n){const dt=tick(Math.min(.05,(n-last)/1000));last=n;if(run&&dt)step(dt);draw();
+ plot($('g'),[{p:hist,c:'#2563eb',dot:1}],{title:'Tốc độ của xe theo thời gian (km/h)',x0:0,x1:12,y0:0,y1:60,yd:0});
+ $('hud').innerHTML='<div><small>Tốc độ xe</small><b style="color:#2563eb">'+fm(v*3.6,0)+' km/h</b></div><div><small>Gia tốc</small><b style="color:#d97706">'+fm(a,1)+' m/s²</b></div><div><small>Góc lệch dây treo</small><b style="color:#b91c1c">'+fm(th*180/Math.PI,0)+'°</b></div>';
+ $('nums').innerHTML='<div><small>Góc lệch ổn định dự đoán</small><b>'+fm(Math.atan(P.A/g)*180/Math.PI,1)+'°</b></div><div><small>tan θ = a/g</small><b>'+fm(P.A/g,2)+'</b></div><div><small>Thời gian phanh từ 54 km/h</small><b>'+fm(VMAX/P.A,1)+' s</b></div><div><small>Quãng đường phanh</small><b>'+fm(VMAX*VMAX/(2*P.A),1)+' m</b></div>';
+ requestAnimationFrame(loop)}
+reset();requestAnimationFrame(loop);
+}
+</script></body></html>

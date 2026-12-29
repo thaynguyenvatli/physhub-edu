@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PHYSHUB-EDU</title>
+<meta name="description" content="Cổng học tập Vật lí THPT tổng hợp: thư viện mô phỏng Vật lí lớp 10, 11, 12 xếp theo khối và chủ đề, chạy trực tiếp trên trình duyệt, cùng ngân hàng câu hỏi Vật lí 12 để tìm câu và soạn đề. Giao diện sáng màu xanh dương, huy hiệu vàng; mỗi mô phỏng là một thẻ bo tròn có ảnh chụp mô phỏng và tên.">
+<meta name="theme-color" content="#285ee8">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2218%22%20fill%3D%22%23285ee8%22%2F%3E%3Ctext%20x%3D%2232%22%20y%3D%2245%22%20text-anchor%3D%22middle%22%20font-family%3D%22Arial%22%20font-size%3D%2234%22%20font-weight%3D%22800%22%20fill%3D%22%23fff%22%3EP%3C%2Ftext%3E%3C%2Fsvg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--ink:#122443;--h:#172e55;--mut:#51627f;--blue:#285ee8;--line:#dbe5f5;--card:rgba(255,255,255,.94);--purple:#553789;--mag:#b92462;--gold:#fff18b}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{scroll-padding-top:90px}
+html.big{font-size:112%}
+body{margin:0;color:var(--ink);font:17px/1.6 Inter,"Segoe UI",Arial,sans-serif;overflow-x:clip;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='520' height='420' fill='none'%3E%3Cg stroke='%23426ac3' stroke-opacity='.2' stroke-width='1.3'%3E%3Cpath d='M30 60h70l20 20h70m-70 0v50'/%3E%3Ccircle cx='194' cy='80' r='4'/%3E%3Cpath d='M300 250h60l22-22h60m-60 0v-44'/%3E%3Ccircle cx='446' cy='228' r='4'/%3E%3Cpath d='M70 330h40l8-12 8 24 8-24 8 12h40'/%3E%3Cpath d='M400 40l18 10v20l-18 10-18-10V50z'/%3E%3Cpath d='M170 210l14 8v16l-14 8-14-8v-16z'/%3E%3C/g%3E%3C/svg%3E"),radial-gradient(at 8% 15%,#dceaff,transparent 48%),radial-gradient(at 95% 45%,#eae7ff,transparent 48%),linear-gradient(145deg,#f9fbff,#edf5ff) fixed}
+h1,h2,h3{margin:0;line-height:1.12;text-wrap:balance;color:var(--h)}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid #f2b705;outline-offset:2px}
+.btn{min-height:44px;padding:0 20px;border-radius:12px;border:1px solid transparent;font-weight:600;font-size:15px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;transition:transform .15s}
+.btn:active{transform:translateY(1px)}
+.pri{background:linear-gradient(115deg,#285ee8,#477df3);border-color:#2455ce;color:#fff;box-shadow:0 3px 0 #1c42a8}
+.pri:hover{filter:brightness(1.06)}
+.ghost{background:#f3f7ff;border-color:#e2eafa;color:#303b50}
+.ghost:hover{background:#e9f0ff}
+.sm{min-height:40px;padding:0 14px;font-size:14px;border-radius:11px}
+
+/* header */
+.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;padding:14px max(3.4vw,14px);background:radial-gradient(circle,rgba(69,105,169,.13) 1px,transparent 1.5px) 0 0/14px 14px,linear-gradient(120deg,#edf4ff,#f7f8ff);box-shadow:0 5px 22px rgba(39,75,139,.06);border-bottom:1px solid #e4ecfa}
+.brand{display:flex;align-items:center;gap:12px;color:var(--ink);text-decoration:none}
+.logo svg{display:block;width:46px;height:46px;border-radius:14px;box-shadow:0 6px 14px rgba(40,94,232,.3)}
+.brand b{display:block;font-size:21px;font-weight:800;color:#2453c7;line-height:1.1;letter-spacing:.01em}
+.brand small{display:block;font-size:11px;font-weight:600;color:#3d4d6a;letter-spacing:.02em}
+.tabs{display:flex;gap:8px;flex-wrap:wrap}
+.tab{min-height:44px;padding:0 18px;border-radius:12px;border:1px solid #e2eafa;background:#f3f7ff;color:#303b50;font-weight:600;font-size:16px;cursor:pointer}
+.tab.on{background:linear-gradient(120deg,#285cdb,#5065e9);border-color:#3b64de;color:#fff;box-shadow:0 3px 0 #1c42a8}
+.acc button{min-height:40px;padding:0 12px;border-radius:10px;border:1px solid #dbe5f5;background:#fff;font-size:13px;font-weight:600;color:#303b50;cursor:pointer}
+.acc button[aria-pressed=true]{background:#122443;color:#fff}
+@media(max-width:620px){.brand small{display:none}.tab{padding:0 12px;font-size:14px}}
+@media(max-width:760px){.top{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 8px;padding:10px 12px}
+ .tabs{grid-column:1/-1;order:3;flex-wrap:nowrap;overflow-x:auto;gap:6px;scrollbar-width:none;margin:0 -12px;padding:0 12px 2px}
+ .tabs::-webkit-scrollbar{display:none}.tab{flex:none;white-space:nowrap;min-height:40px}
+ .logo svg{width:40px;height:40px}.brand b{font-size:19px}}
+
+/* home */
+.hero{max-width:1240px;margin:0 auto;padding:clamp(30px,5vw,58px) max(3vw,14px) 10px;text-align:center}
+.badge{display:inline-flex;align-items:center;gap:10px;padding:10px 22px;border-radius:999px;background:linear-gradient(115deg,#fffbe0,#fff0a6 65%,#fff5bf);border:1px solid #edc647;color:#795921;font-weight:700;font-size:15px;box-shadow:0 3px 0 #dfbd54,0 7px 18px rgba(164,122,28,.1)}
+.hero h1{margin-top:24px;font-size:clamp(34px,4.6vw,52px);font-weight:800;letter-spacing:-.015em}
+.hero h1 span{display:block;background:linear-gradient(100deg,#2458d3,#477df3);-webkit-background-clip:text;background-clip:text;color:transparent}
+.subt{margin:16px auto 26px;max-width:46ch;font-size:clamp(18px,2vw,21px);font-weight:700;color:var(--purple)}
+.cta{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-bottom:28px}
+.show{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;padding:14px;border-radius:26px;border:1px solid var(--line);background:linear-gradient(135deg,#17305f,#2a4f94);box-shadow:0 22px 50px rgba(49,92,155,.2)}
+@media(max-width:980px){.show{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.tile{display:flex;flex-direction:column;padding:0;border:0;border-radius:18px;overflow:hidden;background:#fff;cursor:pointer;text-align:left;box-shadow:0 6px 18px rgba(0,0,0,.25);transition:transform .2s,box-shadow .2s}
+.tile:hover{transform:translateY(-3px);box-shadow:0 12px 26px rgba(0,0,0,.3)}
+.tile img,.sc img{display:block;width:100%;height:auto;aspect-ratio:3/2}
+.cap{display:block;padding:10px 14px 12px;font-weight:800;font-size:16px;line-height:1.25;color:var(--h);text-wrap:balance}
+.cap small{display:block;font-size:12px;font-weight:700;color:#2453c7;margin-bottom:2px}
+@media(max-width:520px){.show{gap:10px;padding:10px}.cap{font-size:14px;padding:8px 10px 10px}}
+.wrapS{max-width:1240px;margin:26px auto 0;padding:0 max(3vw,14px)}
+.strip{display:flex;justify-content:space-around;gap:14px 30px;flex-wrap:wrap;padding:18px 24px;border-radius:4px 18px 18px;border-left:5px solid #f6c945;background:linear-gradient(120deg,#8c1748,#b92462 60%,#98254f);color:#fff;font-weight:600}
+.strip b{color:var(--gold);font-weight:800;font-size:1.15em}
+.doors{max-width:1240px;margin:22px auto 0;padding:0 max(3vw,14px) clamp(34px,5vw,60px);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+@media(max-width:760px){.doors{grid-template-columns:minmax(0,1fr)}}
+.door{display:grid;grid-template-columns:100px minmax(0,1fr);gap:18px;align-items:center;text-align:left;padding:22px;border-radius:24px;border:1px solid var(--line);background:var(--card);box-shadow:0 3px 0 #dfe7f5;cursor:pointer;transition:transform .2s,box-shadow .2s}
+.door:hover{transform:translateY(-2px);box-shadow:0 5px 0 #c9d8f2;border-color:#b9ccf3}
+.door svg{width:100px;height:100px;border-radius:20px}
+.door h3{font-size:22px;font-weight:800;margin-bottom:6px}
+.door p{margin:0 0 12px;color:var(--mut);font-size:15px}
+.door .go{font-weight:700;color:#2453c7}
+.meta{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.meta span{padding:3px 10px;border-radius:99px;font-size:12px;font-weight:600;background:#e9f0ff;color:#2453c7}
+.meta span.g{background:#fff3b8;color:#795921}
+@media(max-width:420px){.door{grid-template-columns:minmax(0,1fr)}}
+
+/* panes */
+main{max-width:1320px;margin:0 auto;padding:clamp(24px,3vw,40px) max(3vw,12px) 40px}
+.sec-h{text-align:center;margin-bottom:22px}
+.sec-h h2{margin-top:16px;font-size:clamp(28px,3.6vw,40px);font-weight:800}
+.sec-h h2 span{color:#2453c7}
+.sec-h p{margin:10px auto 0;max-width:62ch;color:var(--mut)}
+.filt{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:14px}
+.seg{display:flex;flex-wrap:wrap;gap:6px;padding:4px;border-radius:14px;background:#fff;border:1px solid var(--line);box-shadow:0 3px 0 #dfe7f5}
+.seg button{min-height:40px;padding:0 16px;border:0;border-radius:10px;background:transparent;color:var(--mut);font-weight:700;cursor:pointer}
+.seg button.on{background:linear-gradient(120deg,#285cdb,#5065e9);color:#fff}
+#q{min-height:46px;width:min(320px,100%);padding:0 14px;border-radius:12px;border:1px solid #d3deef;background:#fff;font-size:16px}
+#q:focus{border-color:#285ee8;outline:none;box-shadow:0 0 0 3px rgba(40,94,232,.15)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:22px}
+.chip{min-height:38px;padding:0 14px;border-radius:99px;border:1px solid #e2eafa;background:#f3f7ff;color:#303b50;font-size:14px;font-weight:600;cursor:pointer}
+.chip.on{background:#fff3b8;border-color:#edc647;color:#795921}
+.grp{margin-bottom:44px}
+.grp h3{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;font-size:22px;font-weight:800;margin-bottom:12px}
+.grp h3 small{font-size:14px;font-weight:600;color:var(--mut)}
+#list{max-width:1070px;margin:0 auto}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px 36px}
+.sc{display:flex;flex-direction:column;padding:0;overflow:hidden;text-align:left;border-radius:16px;border:1px solid #c9d5e8;background:#fff;cursor:pointer;transition:border-color .2s,box-shadow .2s}
+.sc:hover{border-color:#285ee8;box-shadow:0 8px 22px rgba(39,75,139,.16)}
+.sc b{flex:1;display:flex;align-items:center;min-height:76px;padding:12px 16px;font-size:18px;font-weight:600;line-height:1.3;color:var(--h);text-wrap:balance}
+@media(max-width:900px){.grid{gap:20px}}
+@media(max-width:620px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.sc{border-radius:14px}.sc b{padding:10px 12px;font-size:15px;min-height:64px}}
+.empty{padding:30px;text-align:center;color:var(--mut)}
+
+/* viewer */
+.vh{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:12px}
+.vh h2{font-size:clamp(22px,3vw,30px);font-weight:800}
+.vh .l{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.vq{margin:0 0 12px;color:#303b50}
+.vfm{margin:0 0 14px;padding:12px 14px;border-radius:4px 14px 14px;border-left:4px solid #f6c945;background:linear-gradient(120deg,#8c1748,#b92462 60%,#98254f);color:var(--gold);font-size:15px;font-weight:600}
+.simbox{border-radius:22px;overflow:hidden;border:1px solid var(--line);background:#f2f6fc;box-shadow:0 3px 0 #dfe7f5}
+.simbox iframe{display:block;width:100%;height:max(640px,calc(100vh - 120px));border:0}
+.simbox:fullscreen iframe{height:100vh}
+.nav2{display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap;margin-top:14px}
+
+/* bank */
+#bank{padding:28px 0 60px;text-align:center}
+.bnote{margin:12px 0 0;color:var(--mut);font-size:14px;text-align:center}
+footer{text-align:center;padding:22px 14px 30px;color:var(--mut);font-size:14px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="#trang-chu" aria-label="Trang chủ PHYSHUB-EDU"><span class="logo" aria-hidden="true"><svg viewBox="0 0 64 64"><defs><linearGradient id="lgG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#285ee8"/><stop offset="1" stop-color="#4f86f7"/></linearGradient></defs><rect width="64" height="64" rx="18" fill="url(#lgG)"/><text x="30" y="45" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="34" font-weight="800" fill="#fff">P</text><path d="M50 6 L52.2 12.8 L59 15 L52.2 17.2 L50 24 L47.8 17.2 L41 15 L47.8 12.8 Z" fill="#fff18b"/></svg></span><span><b>PHYSHUB-EDU</b><small>TỔNG HỢP MÔ PHỎNG &amp; NGÂN HÀNG CÂU HỎI VẬT LÍ</small></span></a>
+  <nav class="tabs" role="tablist" aria-label="Khu vực">
+    <button class="tab on" role="tab" id="t-trang-chu" data-tab="trang-chu">Trang chủ</button>
+    <button class="tab" role="tab" id="t-mo-phong" data-tab="mo-phong">Mô phỏng</button>
+    <button class="tab" role="tab" id="t-ngan-hang" data-tab="ngan-hang">Ngân hàng câu hỏi</button>
+  </nav>
+  <div class="acc"><button id="bBig" aria-pressed="false" title="Phóng to chữ">A+</button></div>
+</header>
+
+<div id="p-trang-chu" class="pane">
+<section class="hero" aria-label="Ảnh bìa">
+  <span class="badge">✦ Vật lí 10 · 11 · 12</span>
+  <h1>Học Vật lí bằng thí nghiệm,<span>luyện tập bằng câu hỏi.</span></h1>
+  <p class="subt">Mô phỏng Vật lí xếp theo khối lớp và chủ đề, cùng ngân hàng câu hỏi Vật lí 12 để tìm câu và soạn đề</p>
+  <div class="cta"><button class="btn pri" data-go="mo-phong">Khám phá mô phỏng ↗</button><button class="btn ghost" data-go="ngan-hang">Mở ngân hàng câu hỏi</button></div>
+  <div class="show" aria-label="Mô phỏng tiêu biểu">
+    <button class="tile" data-sim="ex6"><img src="thumbs/ex6.webp" width="480" height="320" alt=""><span class="cap"><small>Lớp 10 · Động học</small>Chuyển động ném ngang</span></button>
+
+    <button class="tile" data-sim="ex3"><img src="thumbs/ex3.webp" width="480" height="320" alt=""><span class="cap"><small>Lớp 11 · Sóng</small>Giao thoa sóng mặt nước</span></button>
+
+    <button class="tile" data-sim="mau-a"><img src="thumbs/mau-a.webp" width="480" height="320" alt=""><span class="cap"><small>Lớp 12 · Khí lí tưởng</small>Nén đẳng nhiệt một khối khí</span></button>
+
+    <button class="tile" data-sim="tu-truong-dong-thang"><img src="thumbs/tu-truong-dong-thang.webp" width="480" height="320" alt=""><span class="cap"><small>Lớp 12 · Từ trường</small>Từ trường dòng điện thẳng</span></button>
+  </div>
+</section>
+<div class="wrapS"><div class="strip"><span><b id="nSim">19</b> mô phỏng</span><span><b>3</b> khối lớp</span><span><b id="nTp">10</b> chủ đề</span><span><b>6.000+</b> câu hỏi Vật lí 12</span></div></div>
+<div class="doors">
+  <button class="door" data-go="mo-phong">
+    <svg viewBox="0 0 120 120" aria-hidden="true"><rect width="120" height="120" fill="#56667a"/><path d="M0 92h120v28H0z" fill="#f1c46b"/><circle cx="38" cy="54" r="26" fill="none" stroke="#e3e8ee" stroke-width="6"/><g stroke="#d51f2b" stroke-width="4" stroke-linecap="round"><path d="M38 54v-18M38 54l15 9M38 54l-15 9"/></g><circle cx="38" cy="54" r="5" fill="#e3e8ee"/><rect x="66" y="44" width="30" height="20" rx="4" fill="#d51f2b"/><path d="M104 88c-6-4-6-10 0-17 6 7 6 13 0 17z" fill="#ffb547"/></svg>
+    <span><span class="meta"><span>Lớp 10</span><span>Lớp 11</span><span>Lớp 12</span></span><h3>Thư viện mô phỏng</h3><p>Chọn khối lớp, chọn chủ đề rồi chạy mô phỏng ngay trên trang: điều chỉnh thông số, xem đồ thị, làm nhiệm vụ khám phá.</p><span class="go">Vào phòng thí nghiệm →</span></span>
+  </button>
+  <button class="door" data-go="ngan-hang">
+    <svg viewBox="0 0 120 120" aria-hidden="true"><rect width="120" height="120" fill="#fff6d6"/><rect x="18" y="16" width="70" height="88" rx="8" fill="#fff" stroke="#edc647" stroke-width="3"/><path d="M30 36h46M30 50h46M30 64h32" stroke="#b9ccf3" stroke-width="5" stroke-linecap="round"/><circle cx="34" cy="84" r="6" fill="#285ee8"/><circle cx="52" cy="84" r="6" fill="none" stroke="#285ee8" stroke-width="3"/><circle cx="70" cy="84" r="6" fill="none" stroke="#285ee8" stroke-width="3"/><path d="M80 74l22-22 8 8-22 22-10 2z" fill="#b92462"/></svg>
+    <span><span class="meta"><span class="g">Vật lí 12</span><span>Trắc nghiệm · Đúng/Sai · Trả lời ngắn</span></span><h3>Ngân hàng câu hỏi</h3><p>Tìm câu theo chương, chủ đề, mức độ; soạn đề và xuất file Word từ kho câu hỏi đã xây dựng.</p><span class="go">Mở ngân hàng →</span></span>
+  </button>
+</div>
+</div>
+
+<main>
+<section id="p-mo-phong" class="pane" hidden>
+  <div id="list">
+    <div class="sec-h"><span class="badge">✦ Vật lí 10 · 11 · 12</span><h2>Thư viện <span>mô phỏng</span></h2><p>Chọn khối lớp và chủ đề, bấm vào một mô phỏng để chạy trực tiếp.</p></div>
+    <div class="filt"><div class="seg" id="gSeg" role="group" aria-label="Khối lớp"></div><input type="search" id="q" placeholder="Tìm mô phỏng, công thức…" aria-label="Tìm mô phỏng"></div>
+    <div class="chips" id="tChips" role="group" aria-label="Chủ đề"></div>
+    <div id="groups"></div>
+  </div>
+  <div id="viewer" hidden>
+    <div class="vh"><div class="l"><button class="btn ghost sm" id="bBack">← Danh sách</button><span class="meta" id="vMeta" style="margin:0"></span></div><button class="btn ghost sm" id="bFull">Toàn màn hình</button></div>
+    <h2 id="vT" style="margin-bottom:8px"></h2>
+    <p class="vq" id="vQ"></p>
+    <p class="vfm" id="vF"></p>
+    <div class="simbox" id="simbox"><iframe id="frame" title="Mô phỏng" sandbox="allow-scripts allow-pointer-lock" allow="fullscreen"></iframe></div>
+    <div class="nav2"><button class="btn ghost sm" id="bPrev">← Mô phỏng trước</button><button class="btn ghost sm" id="bNext">Mô phỏng tiếp theo →</button></div>
+  </div>
+</section>
+
+<section id="p-ngan-hang" class="pane" hidden>
+  <div class="sec-h"><span class="badge">✦ Vật lí 12</span><h2>Ngân hàng <span>câu hỏi</span></h2><p>Kho câu hỏi đã xây dựng: lọc theo chương, chủ đề, mức độ và soạn đề.</p></div>
+  <div id="bank"><a class="btn pri" href="https://claude.ai/artifact/MwzWwPuTF7tdWXK9cY46UK" target="_blank" rel="noopener">Mở ngân hàng câu hỏi ↗</a><p class="bnote">Ngân hàng mở ở trang riêng trên Claude và cần được cấp quyền truy cập.</p></div>
+</section>
+</main>
+<footer>PHYSHUB-EDU · Mô phỏng dùng mô hình đơn giản hóa cho dạy học</footer>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let SIMS=[],grade=0,topic='',cur=null;
+
+/* tabs */
+const PANES=['trang-chu','mo-phong','ngan-hang'];
+function show(id,scroll){
+ let sim=null;
+ if(/^sim-/.test(id)){sim=id.slice(4);id='mo-phong'}
+ if(!PANES.includes(id))id='trang-chu';
+ PANES.forEach(k=>{$('#p-'+k).hidden=k!==id;$('#t-'+k).classList.toggle('on',k===id);$('#t-'+k).setAttribute('aria-selected',k===id)});
+ if(id==='mo-phong'){sim&&SIMS.length?openSim(sim,false):closeSim(false)}
+ else stopSim();
+ if(scroll)scrollTo({top:0});
+}
+function go(h){if(location.hash!=='#'+h)location.hash=h;else show(h);scrollTo({top:0})}
+document.querySelectorAll('[data-tab],[data-go]').forEach(b=>b.addEventListener('click',()=>{go(b.dataset.tab||b.dataset.go)}));
+addEventListener('hashchange',()=>show(location.hash.slice(1)));
+document.querySelectorAll('.tile').forEach(b=>b.addEventListener('click',()=>go('sim-'+b.dataset.sim)));
+$('#bBig').onclick=e=>{const on=document.documentElement.classList.toggle('big');e.currentTarget.setAttribute('aria-pressed',on)};
+
+/* list */
+const topicsOf=g=>[...new Set(SIMS.filter(s=>!g||s.g===g).map(s=>s.tp))];
+function renderFilters(){
+ $('#gSeg').innerHTML=[0,10,11,12].map(g=>`<button data-g="${g}" class="${g===grade?'on':''}">${g?'Lớp '+g:'Tất cả'}</button>`).join('');
+ const tps=topicsOf(grade);if(topic&&!tps.includes(topic))topic='';
+ $('#tChips').innerHTML=`<button class="chip ${topic?'':'on'}" data-t="">Tất cả chủ đề</button>`+tps.map(t=>`<button class="chip ${t===topic?'on':''}" data-t="${esc(t)}">${esc(t)}</button>`).join('');
+}
+function filtered(){
+ const q=$('#q').value.trim().toLowerCase();
+ return SIMS.filter(s=>(!grade||s.g===grade)&&(!topic||s.tp===topic)&&(!q||(s.t+' '+s.q+' '+s.fm+' '+s.tp).toLowerCase().includes(q)));
+}
+function card(s){return `<button class="sc" data-id="${esc(s.id)}"><img src="thumbs/${encodeURIComponent(s.id)}.webp" width="480" height="320" alt="" onerror="this.style.visibility='hidden'"><b>${esc(s.t)}</b></button>`}
+function renderList(){
+ renderFilters();
+ const list=filtered();let h='';
+ for(const g of [10,11,12]){const ig=list.filter(s=>s.g===g);if(!ig.length)continue;
+  const it=topicsOf(g).flatMap(tp=>ig.filter(s=>s.tp===tp));
+  h+=`<div class="grp"><h3>Vật lí ${g} <small>${it.length} mô phỏng</small></h3><div class="grid">${it.map(card).join('')}</div></div>`}
+ $('#groups').innerHTML=h||'<p class="empty">Không có mô phỏng phù hợp.</p>';
+}
+$('#gSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;grade=+b.dataset.g;renderList()});
+$('#tChips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;topic=b.dataset.t;renderList()});
+$('#q').addEventListener('input',renderList);
+$('#groups').addEventListener('click',e=>{const b=e.target.closest('.sc');if(b)go('sim-'+b.dataset.id)});
+
+/* viewer */
+function openSim(id,scroll){
+ const s=SIMS.find(x=>x.id===id);if(!s){closeSim();return}
+ cur=s;$('#list').hidden=true;$('#viewer').hidden=false;
+ $('#vT').textContent=s.t;$('#vQ').textContent=s.q;$('#vF').textContent=s.fm;
+ $('#vMeta').innerHTML=`<span>Vật lí ${s.g}</span><span>${esc(s.tp)}</span><span class="g">${esc(s.k)}</span>`;
+ const f=$('#frame');f.style.height='';f.src='sims/'+s.f;
+ const ord=orderList(),i=ord.indexOf(s);
+ $('#bPrev').disabled=i<=0;$('#bNext').disabled=i>=ord.length-1;
+ if(scroll!==false)scrollTo({top:0});
+}
+function orderList(){const o=[];for(const g of [10,11,12])for(const tp of topicsOf(g))o.push(...SIMS.filter(s=>s.g===g&&s.tp===tp));return o}
+function stopSim(){const f=$('#frame');if(f.getAttribute('src')&&f.getAttribute('src')!=='about:blank')f.src='about:blank';cur=null}
+function closeSim(){stopSim();$('#viewer').hidden=true;$('#list').hidden=false}
+$('#bBack').onclick=()=>go('mo-phong');
+const step=d=>{const o=orderList(),i=o.indexOf(cur),n=o[i+d];if(n)go('sim-'+n.id)};
+$('#bPrev').onclick=()=>step(-1);$('#bNext').onclick=()=>step(1);
+$('#bFull').onclick=()=>{try{document.fullscreenElement?document.exitFullscreen():$('#simbox').requestFullscreen().catch(()=>{})}catch(e){}};
+addEventListener('message',e=>{const f=$('#frame');if(e.source===f.contentWindow&&e.data&&e.data.pbeH)f.style.height=Math.max(560,Math.min(3200,+e.data.pbeH||0))+'px'});
+
+/* data */
+fetch('sims.json').then(r=>r.json()).then(d=>{SIMS=d;$('#nSim').textContent=d.length;$('#nTp').textContent=new Set(d.map(s=>s.g+s.tp)).size;renderList();show(location.hash.slice(1))}).catch(()=>{$('#groups').innerHTML='<p class="empty">Chưa tải được danh sách mô phỏng. Hãy tải lại trang.</p>'});
+show(location.hash.slice(1));
+}
+</script>
+</body>
+</html>

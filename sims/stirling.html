@@ -1,0 +1,1020 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#285ee8">
+<title>Động cơ Stirling và máy phát</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23285ee8%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%234f86f7%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2218%22%20fill%3D%22url%28%23g%29%22/%3E%3Ctext%20x%3D%2230%22%20y%3D%2245%22%20text-anchor%3D%22middle%22%20font-family%3D%22Inter%2C%20%27Segoe%20UI%27%2C%20Arial%2C%20sans-serif%22%20font-size%3D%2234%22%20font-weight%3D%22800%22%20fill%3D%22%23ffffff%22%3EP%3C/text%3E%3Cpath%20d%3D%22M50%206%20L52.2%2012.8%20L59%2015%20L52.2%2017.2%20L50%2024%20L47.8%2017.2%20L41%2015%20L47.8%2012.8%20Z%22%20fill%3D%22%23fff18b%22/%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: friendly, bright learning portal — calm, trustworthy, a little playful
+   IDEA: a bright science classroom web app whose sample engines sit in a dark display window
+   PICTURE: the live 3D Stirling engine in a rounded showcase card under a centred headline
+   COLOUR and TYPE: airy blue-white with circuit texture, royal-blue pills, gold badge, magenta highlight; Inter
+   LAYOUT: dotted header with pill tabs, centred hero, showcase card, console + white cards below */
+:root{color-scheme:light;--ink:#122443;--h:#172e55;--mut:#51627f;--blue:#285ee8;--blue2:#477df3;--line:#dbe5f5;--card:rgba(255,255,255,.93);--purple:#553789;--mag:#b92462;--gold:#fff18b;--grn:#1f9d6b}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{scroll-padding-top:90px}
+html.big{font-size:112%}
+body{margin:0;color:var(--ink);font:17px/1.6 Inter,"Segoe UI",Arial,sans-serif;overflow-x:clip;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='520' height='420' fill='none'%3E%3Cg stroke='%23426ac3' stroke-opacity='.2' stroke-width='1.3'%3E%3Cpath d='M30 60h70l20 20h70m-70 0v50'/%3E%3Ccircle cx='194' cy='80' r='4'/%3E%3Cpath d='M300 250h60l22-22h60m-60 0v-44'/%3E%3Ccircle cx='446' cy='228' r='4'/%3E%3Cpath d='M70 330h40l8-12 8 24 8-24 8 12h40'/%3E%3Cpath d='M400 40l18 10v20l-18 10-18-10V50z'/%3E%3Cpath d='M170 210l14 8v16l-14 8-14-8v-16z'/%3E%3C/g%3E%3C/svg%3E"),radial-gradient(at 8% 15%,#dceaff,transparent 48%),radial-gradient(at 95% 45%,#eae7ff,transparent 48%),linear-gradient(145deg,#f9fbff,#edf5ff) fixed}
+h1,h2,h3,h4{margin:0;line-height:1.12;text-wrap:balance;color:var(--h)}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid #f2b705;outline-offset:2px}
+.btn{min-height:44px;padding:0 20px;border-radius:12px;border:1px solid transparent;font-weight:600;font-size:15px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;transition:transform .15s,box-shadow .15s}
+.btn:active{transform:translateY(1px)}
+.red,.pri{background:linear-gradient(115deg,#285ee8,#477df3);border-color:#2455ce;color:#fff;box-shadow:0 3px 0 #1c42a8}
+.red:hover,.pri:hover{filter:brightness(1.06)}
+.red:active,.pri:active{box-shadow:none;transform:translateY(2px)}
+.silver,.ghost{background:#f3f7ff;border-color:#e2eafa;color:#303b50}
+.silver:hover,.ghost:hover{background:#e9f0ff}
+.sm{min-height:38px;padding:0 14px;font-size:14px;border-radius:11px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<style>
+.top,#p-trang-chu,footer,#p-xuong-sang-tao,#p-trien-lam,#pickM,.modal{display:none!important}
+#p-mo-phong{display:block!important}
+main{padding-top:14px!important}
+body{background:#f5f8ff!important}
+</style></head>
+<body><script>try{if(location.hash!=='#mo-phong')location.hash='mo-phong'}catch(e){}</script>
+
+<style>
+.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;padding:14px max(3.4vw,14px);background:radial-gradient(circle,rgba(69,105,169,.13) 1px,transparent 1.5px) 0 0/14px 14px,linear-gradient(120deg,#edf4ff,#f7f8ff);box-shadow:0 5px 22px rgba(39,75,139,.06);border-bottom:1px solid #e4ecfa}
+.brand{display:flex;align-items:center;gap:12px;color:var(--ink);text-decoration:none}
+.logo{width:46px;height:46px;flex:none;border-radius:14px;display:grid;place-items:center;position:relative;box-shadow:0 6px 14px rgba(40,94,232,.3)}
+.logo svg{display:block;width:46px;height:46px}
+.brand b{display:block;font-size:21px;font-weight:800;color:#2453c7;line-height:1.1}
+.brand small{display:block;font-size:11px;font-weight:600;color:#3d4d6a;letter-spacing:.02em}
+.tabs{display:flex;gap:8px;flex-wrap:wrap}
+.tab{min-height:44px;padding:0 18px;border-radius:12px;border:1px solid #e2eafa;background:#f3f7ff;color:#303b50;font-weight:600;font-size:16px;cursor:pointer}
+.tab.on{background:linear-gradient(120deg,#285cdb,#5065e9);border-color:#3b64de;color:#fff;box-shadow:0 3px 0 #1c42a8}
+.acc{display:flex;gap:6px}
+.acc button{min-height:40px;padding:0 12px;border-radius:10px;border:1px solid #dbe5f5;background:#fff;font-size:13px;font-weight:600;color:#303b50;cursor:pointer}
+.acc button[aria-pressed=true]{background:#122443;color:#fff}
+.acc .tch.on{background:linear-gradient(115deg,#059669,#10b981);border-color:#047857;color:#fff}
+.login{width:min(400px,100%);border-radius:22px;background:#fff;border:1px solid var(--line);padding:24px;box-shadow:0 30px 80px rgba(18,36,67,.35);display:grid;gap:12px}
+.login h3{font-size:21px}.login label{display:grid;gap:5px;font-size:14px;font-weight:600;color:#303b50}
+.login input{min-height:46px;padding:10px 12px;border-radius:12px;border:1px solid #d3deef;background:#fbfdff;font-size:16px}
+.login input:focus{border-color:#285ee8;outline:none;box-shadow:0 0 0 3px rgba(40,94,232,.15)}
+@media(max-width:620px){.brand small{display:none}.tab{padding:0 12px;font-size:14px}#bBig{display:none}.acc .tch span{display:none}}
+@media(max-width:760px){.top{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 8px;padding:10px 12px}
+ .tabs{grid-column:1/-1;order:3;flex-wrap:nowrap;overflow-x:auto;gap:6px;scrollbar-width:none;-webkit-overflow-scrolling:touch;margin:0 -12px;padding:0 12px 2px}
+ .tabs::-webkit-scrollbar{display:none}.tab{flex:none;white-space:nowrap;min-height:40px}
+ .logo,.logo svg{width:40px!important;height:40px!important}.brand b{font-size:19px}}
+</style>
+<header class="top">
+  <a class="brand" href="#trang-chu" aria-label="Trang chủ PhysbotEdu"><span class="logo" aria-hidden="true"><svg width="46" height="46" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><linearGradient id="lgG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#285ee8"/><stop offset="1" stop-color="#4f86f7"/></linearGradient></defs><rect width="64" height="64" rx="18" fill="url(#lgG)"/><text x="30" y="45" text-anchor="middle" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-size="34" font-weight="800" fill="#ffffff">P</text><path d="M50 6 L52.2 12.8 L59 15 L52.2 17.2 L50 24 L47.8 17.2 L41 15 L47.8 12.8 Z" fill="#fff18b"/></svg></span><span><b>PhysbotEdu</b><small>HỖ TRỢ HỌC TẬP VẬT LÍ THPT</small></span></a>
+  <nav class="tabs" role="tablist" aria-label="Khu vực">
+    <button class="tab on" role="tab" id="t-trang-chu" data-tab="trang-chu" aria-selected="true">Trang chủ</button>
+    <button class="tab" role="tab" id="t-mo-phong" data-tab="mo-phong" aria-selected="false">Mô phỏng mẫu</button>
+    <button class="tab" role="tab" id="t-xuong-sang-tao" data-tab="xuong-sang-tao" aria-selected="false">Xưởng sáng tạo</button>
+    <button class="tab" role="tab" id="t-trien-lam" data-tab="trien-lam" aria-selected="false">Phòng triển lãm</button>
+  </nav>
+  <div class="acc"><button id="bTeach" class="tch" title="Chế độ giáo viên">🔒<span> Giáo viên</span></button><button id="bBig" aria-pressed="false" title="Phóng to chữ">A+</button></div>
+</header>
+
+<style>
+.hero{max-width:1240px;margin:0 auto;padding:clamp(30px,5vw,58px) max(3vw,14px) 10px;text-align:center}
+.badge{display:inline-flex;align-items:center;gap:10px;padding:10px 22px;border-radius:999px;background:linear-gradient(115deg,#fffbe0,#fff0a6 65%,#fff5bf);border:1px solid #edc647;color:#795921;font-weight:700;font-size:15px;box-shadow:0 3px 0 #dfbd54,0 7px 18px rgba(164,122,28,.1)}
+.hero h1{margin-top:24px;font-size:clamp(34px,4.6vw,52px);font-weight:800;letter-spacing:-.015em}
+.hero h1 span{display:block;background:linear-gradient(100deg,#2458d3,#477df3);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero .subt{margin:16px auto 26px;max-width:44ch;font-size:clamp(18px,2vw,21px);font-weight:700;color:var(--purple)}
+.hero .small{margin:0 0 26px;color:#3d4d6a;font-size:16px}
+.cta{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-bottom:28px}
+.show{position:relative;border-radius:26px;overflow:hidden;border:1px solid var(--line);background:#3f5677;box-shadow:0 22px 50px rgba(49,92,155,.18),0 1px 3px rgba(49,92,155,.06)}
+.stageBox{position:relative;height:clamp(320px,52vh,540px)}
+.stageBox canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.chain{position:absolute;left:16px;bottom:16px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.chain span{padding:7px 14px;border-radius:99px;font-size:14px;font-weight:700;background:rgba(255,255,255,.92);color:var(--h);box-shadow:0 4px 12px rgba(0,0,0,.15)}
+.chain em{font-style:normal;color:#fff;font-weight:700}
+.chain .c1{color:#c2410c}.chain .c3{color:#a16207}
+.hint{position:absolute;right:16px;bottom:22px;margin:0;color:#e8eef6;font-size:13px}
+@media(max-width:600px){.hint{display:none}}
+</style>
+<div id="p-trang-chu" class="pane" role="tabpanel" aria-labelledby="t-trang-chu">
+<section class="hero" aria-label="Ảnh bìa">
+  <span class="badge">✦ Phòng thí nghiệm Vật lí trong tầm tay</span>
+  <h1>Mỗi hiện tượng Vật lí,<span>một thí nghiệm để khám phá.</span></h1>
+  <p class="subt">Quan sát, điều chỉnh và tự xây dựng mô phỏng Vật lí lớp 10, 11, 12 ngay trên trình duyệt</p>
+  <div class="cta"><button class="btn pri" data-go="mo-phong">Khám phá mô phỏng ↗</button><button class="btn silver" data-go="xuong-sang-tao">Tự tạo mô phỏng</button></div>
+  <div class="show">
+    <div class="stageBox"><canvas id="heroCv" aria-label="Mô hình 3D động cơ Stirling kéo máy phát điện"></canvas></div>
+    <div class="chain" aria-label="Chuỗi chuyển hóa"><span class="c1">Nhiệt năng</span><em>→</em><span>Cơ năng</span><em>→</em><span class="c3">Điện năng</span></div>
+    <p class="hint">Kéo để xoay</p>
+  </div>
+</section>
+
+<style>
+.wrapS{max-width:1240px;margin:26px auto 0;padding:0 max(3vw,14px)}
+.strip{display:flex;justify-content:space-around;gap:14px 30px;flex-wrap:wrap;padding:18px 24px;border-radius:4px 18px 18px;border-left:5px solid #f6c945;background:linear-gradient(120deg,#8c1748,#b92462 60%,#98254f);box-shadow:0 0 0 3px rgba(201,46,100,.06),0 6px 18px rgba(180,38,89,.12);color:#fff;font-weight:600}
+.strip b{color:var(--gold);font-weight:800}
+</style>
+<div class="wrapS"><div class="strip"><span><b>Nghĩ</b> như nhà khoa học</span><span><b>Làm</b> như kĩ sư</span><span><b>Chia sẻ</b> như nhà sáng tạo</span></div></div>
+
+<style>
+.doors{max-width:1240px;margin:22px auto 0;padding:0 max(3vw,14px) clamp(34px,5vw,60px);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+@media(max-width:1100px){.doors{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){.doors{grid-template-columns:minmax(0,1fr)}}
+.door{display:grid;grid-template-columns:100px minmax(0,1fr);gap:18px;align-items:center;text-align:left;padding:22px;border-radius:24px;border:1px solid var(--line);background:var(--card);box-shadow:0 3px 0 #dfe7f5;cursor:pointer;transition:transform .2s,box-shadow .2s}
+.door:hover{transform:translateY(-2px);box-shadow:0 5px 0 #c9d8f2;border-color:#b9ccf3}
+.door svg{width:100px;height:100px;border-radius:20px}
+.door h3{font-size:22px;font-weight:800;margin-bottom:6px}
+.door p{margin:0 0 12px;color:var(--mut);font-size:15px}
+.door .go{display:inline-flex;align-items:center;gap:6px;font-weight:700;color:#2453c7}
+.door .meta{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.door .meta span{padding:3px 10px;border-radius:99px;font-size:12px;font-weight:600;background:#e9f0ff;color:#2453c7}
+.door .meta span.g{background:#fff3b8;color:#795921}
+@media(max-width:420px){.door{grid-template-columns:minmax(0,1fr)}.door svg{width:90px;height:90px}}
+</style>
+<div class="doors">
+  <button class="door" data-go="mo-phong">
+    <svg viewBox="0 0 120 120" aria-hidden="true"><rect width="120" height="120" fill="#56667a"/><path d="M0 92h120v28H0z" fill="#f1c46b"/><g stroke="rgba(255,255,255,.08)"><path d="M20 0v92M40 0v92M60 0v92M80 0v92M100 0v92M0 20h120M0 40h120M0 60h120"/></g><circle cx="38" cy="54" r="26" fill="none" stroke="#e3e8ee" stroke-width="6"/><circle cx="38" cy="54" r="21" fill="none" stroke="#d51f2b" stroke-width="3"/><g stroke="#d51f2b" stroke-width="4" stroke-linecap="round"><path d="M38 54l0-18M38 54l15 9M38 54l-15 9"/></g><circle cx="38" cy="54" r="5" fill="#e3e8ee"/><rect x="66" y="44" width="30" height="20" rx="4" fill="#d51f2b"/><rect x="94" y="46" width="18" height="16" rx="3" fill="#cfe5ff" opacity=".7"/><path d="M104 88c-6-4-6-10 0-17 6 7 6 13 0 17z" fill="#ffb547"/></svg>
+    <span><span class="meta"><span>3D và 2D</span><span>Động cơ điện</span><span>Động cơ Stirling</span></span><h3>Khám phá mô phỏng mẫu</h3><p>Điều khiển động cơ điện một chiều và động cơ Stirling, theo dõi đồ thị và dòng chuyển hóa năng lượng.</p><span class="go">Vào phòng thí nghiệm →</span></span>
+  </button>
+  <button class="door" data-go="xuong-sang-tao">
+    <svg viewBox="0 0 120 120" aria-hidden="true"><rect width="120" height="120" fill="#edf4ff"/><rect x="14" y="18" width="92" height="66" rx="10" fill="#fff" stroke="#b9ccf3" stroke-width="3"/><rect x="14" y="18" width="92" height="14" rx="10" fill="#285ee8"/><circle cx="24" cy="25" r="2.5" fill="#fff"/><circle cx="32" cy="25" r="2.5" fill="#fff"/><path d="M26 66l12-14 10 8 14-20 14 16 14-8" fill="none" stroke="#b92462" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M30 96h60" stroke="#f6c945" stroke-width="8" stroke-linecap="round"/><path d="M92 74l10-10 8 8-10 10z" fill="#f6c945"/><path d="M82 92l10-18 8 8z" fill="#795921"/></svg>
+    <span><span class="meta"><span class="g">Mở cho cả lớp</span><span>Lớp 10 · 11 · 12</span></span><h3>Xưởng sáng tạo</h3><p>Nhờ AI viết mô phỏng, chạy thử, đăng lên phòng triển lãm và phối lại mô phỏng của các bạn.</p><span class="go">Bắt đầu chế tạo →</span></span>
+  </button>
+  <button class="door" data-go="trien-lam">
+    <svg viewBox="0 0 120 120" aria-hidden="true"><rect width="120" height="120" fill="#fff6d6"/><rect x="12" y="20" width="44" height="34" rx="6" fill="#285ee8"/><rect x="64" y="20" width="44" height="34" rx="6" fill="#b92462"/><rect x="12" y="62" width="44" height="34" rx="6" fill="#10b981"/><rect x="64" y="62" width="44" height="34" rx="6" fill="#f59e0b"/><circle cx="34" cy="37" r="8" fill="#fff"/><path d="M76 44l8-12 8 8 8-10" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M22 86c6-14 14-14 24 0" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="86" cy="79" r="9" fill="none" stroke="#fff" stroke-width="4"/></svg>
+    <span><span class="meta"><span class="g">Mô phỏng của cả lớp</span></span><h3>Phòng triển lãm</h3><p>Xem, chạy thử và phối lại mô phỏng của thầy cô và các nhóm, từ lớp 10 đến lớp 12.</p><span class="go">Tham quan triển lãm →</span></span>
+  </button>
+</div>
+</div>
+
+<style>
+main{max-width:1320px;margin:0 auto;padding:clamp(24px,3vw,40px) max(3vw,12px) 40px}
+.card,.ctrl,.pk,.st,.gc{background:var(--card);border:1px solid var(--line);box-shadow:0 3px 0 #dfe7f5}
+.pick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:16px}
+.pk{display:flex;gap:14px;align-items:center;text-align:left;padding:14px 16px;border-radius:18px;cursor:pointer;min-height:78px}
+.pk svg{width:50px;height:50px;flex:none;border-radius:14px;background:#eef3ff;padding:5px}
+.pk b{display:block;font-size:17px;color:var(--h)}.pk small{color:var(--mut);font-size:14px}
+.pick4{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:1150px){.pick4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.pick{gap:8px;margin-bottom:12px}.pk{gap:10px;padding:10px 12px;min-height:64px;border-radius:16px}.pk svg{width:38px;height:38px;border-radius:11px;padding:4px}.pk b{font-size:14px;line-height:1.3}.pk small{font-size:12px;display:block;line-height:1.3}}
+@media(max-width:600px){.pick.pick4{grid-template-columns:repeat(2,minmax(0,1fr))}.pick4 .pk{flex-direction:column;align-items:flex-start;gap:6px;min-height:0}.pick4 .pk small{display:none}
+ .hud div{padding:6px 10px!important}.hud b{font-size:16px!important}.hud small{font-size:11px!important}.vp{height:clamp(340px,56vh,520px)!important}}
+.simbox{border-radius:22px;overflow:hidden;border:1px solid var(--line);background:#f2f6fc;box-shadow:0 3px 0 #dfe7f5}
+.simbox iframe{display:block;width:100%;height:960px;border:0}
+.pk.on{border-color:#3b64de;box-shadow:0 0 0 3px rgba(40,94,232,.15),0 10px 26px rgba(49,92,155,.12);background:linear-gradient(180deg,#fff,#f1f6ff)}
+.console{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px}
+@media(max-width:960px){.console{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:560px){.pick{grid-template-columns:minmax(0,1fr)}}
+.vp{position:relative;height:clamp(380px,60vh,620px);border-radius:22px;overflow:hidden;background:#3f5677;border:1px solid var(--line);box-shadow:0 18px 44px rgba(49,92,155,.18)}
+.vp canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.vp:fullscreen{border-radius:0;height:100vh}
+.hud{position:absolute;left:14px;top:14px;display:flex;flex-wrap:wrap;gap:8px;max-width:calc(100% - 28px);pointer-events:none}
+.hud div{padding:8px 12px;border-radius:12px;background:rgba(255,255,255,.92);box-shadow:0 4px 14px rgba(0,0,0,.15)}
+.hud small{display:block;color:var(--mut);font-size:13px;line-height:1.2}
+.hud b{font-size:19px;font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--h)}
+.hud .big b{font-size:26px;color:#2453c7}
+.vbar{position:absolute;left:14px;right:14px;bottom:14px;display:flex;gap:8px;flex-wrap:wrap;justify-content:space-between;align-items:center}
+.vbar .g{display:flex;gap:6px;flex-wrap:wrap}
+.seg{display:flex;padding:3px;border-radius:12px;background:rgba(255,255,255,.92);box-shadow:0 4px 12px rgba(0,0,0,.15)}
+.seg button{min-height:38px;min-width:52px;padding:0 12px;border:0;border-radius:9px;background:transparent;color:var(--mut);font-weight:700;cursor:pointer}
+.seg button.on{background:linear-gradient(120deg,#285cdb,#5065e9);color:#fff}
+.vbar .ghost{background:rgba(255,255,255,.92);border-color:transparent;box-shadow:0 4px 12px rgba(0,0,0,.15)}
+.vbar .red{border-color:#2455ce}
+.ctrl{border-radius:22px;padding:20px;display:flex;flex-direction:column;gap:14px}
+.ctrl h2{font-size:22px;font-weight:800}.ctrl .sub{margin:6px 0 0;color:var(--mut);font-size:14px}
+.rg label{display:flex;justify-content:space-between;gap:8px;font-size:14px;color:#303b50;font-weight:500}
+.rg output{font-weight:700;color:#2453c7;white-space:nowrap;font-variant-numeric:tabular-nums}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:30px;background:transparent;margin:2px 0 0;--p:50%}
+input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:9px;background:linear-gradient(90deg,#285ee8 var(--p),#dfe7f6 var(--p))}
+input[type=range]::-moz-range-track{height:8px;border-radius:9px;background:linear-gradient(90deg,#285ee8 var(--p),#dfe7f6 var(--p))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;margin-top:-8px;border-radius:50%;background:#fff;border:4px solid #285ee8;box-shadow:0 2px 6px rgba(40,94,232,.35)}
+input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:#fff;border:4px solid #285ee8}
+.tgs{display:grid;gap:8px}
+.tg{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:46px;padding:0 12px;border-radius:12px;background:#f5f8ff;border:1px solid #e2eafa;cursor:pointer;font-size:15px;color:#303b50}
+.tg input{position:absolute;opacity:0;pointer-events:none}
+.sw{width:46px;height:26px;border-radius:99px;background:#cfd8e8;position:relative;flex:none;transition:background .2s}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:left .2s}
+.tg input:checked+.sw{background:#285ee8}.tg input:checked+.sw::after{left:23px}
+.tg input:focus-visible+.sw{outline:3px solid #f2b705;outline-offset:2px}
+.formula{margin:0;padding:12px 14px;border-radius:4px 14px 14px;border-left:4px solid #f6c945;background:linear-gradient(120deg,#8c1748,#b92462 60%,#98254f);color:var(--gold);font-size:14px;font-weight:600}
+</style>
+<main>
+<section id="p-mo-phong" class="pane" role="tabpanel" aria-labelledby="t-mo-phong">
+  <div class="pick pick4" id="pickM">
+    <button class="pk pkm on" data-m="dc"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="3" y="12" width="10" height="26" rx="2" fill="#e1313b"/><rect x="35" y="12" width="10" height="26" rx="2" fill="#3b82e6"/><rect x="16" y="15" width="16" height="20" rx="3" fill="none" stroke="#d98a4a" stroke-width="3"/><circle cx="24" cy="25" r="2.5" fill="#55657a"/></svg><span><b>Động cơ điện một chiều</b><small>Điện năng → Cơ năng</small></span></button>
+    <button class="pk pkm" data-m="st"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="14" cy="22" r="11" fill="none" stroke="#8a96a6" stroke-width="3"/><circle cx="14" cy="22" r="3" fill="#e1313b"/><rect x="24" y="16" width="20" height="12" rx="3" fill="#e1313b"/><path d="M36 44c-4-3-4-7 0-12 4 5 4 9 0 12z" fill="#f59e0b"/></svg><span><b>Động cơ Stirling và máy phát</b><small>Nhiệt năng → Cơ năng → Điện năng</small></span></button>
+    <button class="pk pkm" data-m="A"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="4" y="20" width="30" height="16" rx="3" fill="#dbeafe" stroke="#475569" stroke-width="2.5"/><rect x="24" y="21" width="4" height="14" fill="#475569"/><rect x="28" y="26.5" width="15" height="3" fill="#94a3b8"/><circle cx="10" cy="26" r="1.8" fill="#2563eb"/><circle cx="16" cy="31" r="1.8" fill="#2563eb"/><circle cx="19" cy="25" r="1.8" fill="#2563eb"/><circle cx="12" cy="11" r="7" fill="#fff" stroke="#334155" stroke-width="2.5"/><path d="M12 11l4-3" stroke="#e11d48" stroke-width="2.2" stroke-linecap="round"/><path d="M12 18v2" stroke="#334155" stroke-width="2.5"/></svg><span><b>Mẫu A – Nén đẳng nhiệt</b><small>Có thông số và kết quả đọc được</small></span></button>
+    <button class="pk pkm" data-m="B"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="3" y="8" width="26" height="13" rx="3" fill="#dbeafe" stroke="#475569" stroke-width="2.5"/><rect x="25" y="9" width="3" height="11" fill="#475569"/><rect x="28" y="13" width="16" height="3" fill="#94a3b8"/><rect x="3" y="27" width="26" height="13" rx="3" fill="#fff" stroke="#475569" stroke-width="2.5"/><rect x="4" y="28" width="12" height="11" fill="#dbeafe"/><rect x="15" y="28" width="3" height="11" fill="#475569"/><rect x="18" y="32" width="16" height="3" fill="#94a3b8"/><circle cx="8" cy="31" r="1.6" fill="#2563eb"/><circle cx="12" cy="36" r="1.6" fill="#2563eb"/><circle cx="9" cy="14" r="1.6" fill="#2563eb"/><circle cx="18" cy="16" r="1.6" fill="#2563eb"/></svg><span><b>Mẫu B – Nén khí trong xi lanh</b><small>Chỉ minh hoạ hiện tượng</small></span></button>
+  </div>
+  <div class="simbox" hidden><iframe id="mframe" title="Mô phỏng mẫu" sandbox="allow-scripts"></iframe></div>
+  <p class="sample" id="mNote" hidden>Mô phỏng 3D: kéo chuột để xoay góc nhìn, cuộn để phóng to. Số liệu được tính từ mô hình khí lí tưởng đơn giản hóa, dùng cho dạy học.</p>
+  <div id="legacy">
+  <div class="pick" id="pick" hidden>
+    <button class="pk on" data-sim="dc">
+      <svg viewBox="0 0 48 48" aria-hidden="true"><rect x="3" y="12" width="10" height="26" rx="2" fill="#e1313b"/><rect x="35" y="12" width="10" height="26" rx="2" fill="#3b82e6"/><rect x="16" y="15" width="16" height="20" rx="3" fill="none" stroke="#d98a4a" stroke-width="3"/><circle cx="24" cy="25" r="2.5" fill="#55657a"/></svg>
+      <span><b>Động cơ điện một chiều</b><small>Điện năng → Cơ năng</small></span>
+    </button>
+    <button class="pk" data-sim="st">
+      <svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="14" cy="22" r="11" fill="none" stroke="#8a96a6" stroke-width="3"/><circle cx="14" cy="22" r="3" fill="#e1313b"/><rect x="24" y="16" width="20" height="12" rx="3" fill="#e1313b"/><path d="M36 44c-4-3-4-7 0-12 4 5 4 9 0 12z" fill="#f59e0b"/></svg>
+      <span><b>Động cơ Stirling và máy phát</b><small>Nhiệt năng → Cơ năng → Điện năng</small></span>
+    </button>
+  </div>
+  <div class="console">
+    <div class="vp" id="vp">
+      <canvas id="cv3" aria-label="Khung mô phỏng 3D"></canvas>
+      <canvas id="cv2" aria-label="Khung mô phỏng 2D" hidden></canvas>
+      <div class="hud" id="hud" aria-live="off"></div>
+      <div class="vbar">
+        <div class="seg" role="group" aria-label="Chế độ xem"><button id="v3" class="on">3D</button><button id="v2">2D</button></div>
+        <div class="g"><button class="btn ghost sm" id="bRot">Tự xoay</button><button class="btn ghost sm" id="bReset">Góc nhìn gốc</button><button class="btn ghost sm" id="bFull">Toàn màn hình</button></div>
+      </div>
+    </div>
+    <aside class="ctrl" id="ctrl" aria-label="Bảng điều khiển"></aside>
+  </div>
+
+<style>
+.row3{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr) minmax(0,1fr);gap:16px;margin-top:16px}
+@media(max-width:1100px){.row3{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.row3 .quest{grid-column:1/-1}}
+@media(max-width:700px){.row3{grid-template-columns:minmax(0,1fr)}}
+.card{border-radius:22px;padding:20px}
+.card h3{font-size:19px;font-weight:700;margin-bottom:12px}
+.card p.note{margin:10px 0 0;color:var(--mut);font-size:14px}
+.fig{position:relative;min-height:240px}.fig>canvas{position:absolute;inset:0;width:100%;height:100%}
+.fl{display:grid;gap:12px}
+.fr .t{display:flex;justify-content:space-between;gap:8px;font-size:14px;color:#303b50}
+.fr .t b{white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--h)}
+.fr .bar{height:12px;border-radius:9px;background:#e8eef9;overflow:hidden;margin-top:5px}
+.fr .bar i{display:block;height:100%;border-radius:9px;transition:width .3s}
+.eta{display:flex;align-items:baseline;gap:10px;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.eta b{font-size:34px;font-weight:800;color:#2453c7;font-variant-numeric:tabular-nums}.eta span{color:var(--mut);font-size:14px}
+.quest ol{margin:0;padding-left:22px;display:grid;gap:12px}
+.quest li{font-size:15px;color:#303b50}
+.quest details{margin-top:4px;color:var(--mut);font-size:14px}
+.quest summary{cursor:pointer;color:var(--mag);font-weight:700;min-height:28px}
+.sample{margin:14px 0 0;color:var(--mut);font-size:13px}
+</style>
+  <div class="row3">
+    <div class="card"><h3 id="chT">Đồ thị</h3><div class="fig"><canvas id="chart"></canvas></div><p class="note" id="chN"></p></div>
+    <div class="card"><h3>Dòng năng lượng</h3><div class="fl" id="flow"></div><div class="eta"><b id="etaV">0%</b><span id="etaL">hiệu suất</span></div></div>
+    <div class="card quest"><h3>Nhiệm vụ khám phá</h3><ol id="qs"></ol></div>
+  </div>
+  <p class="sample">Số liệu trong mô phỏng được tính từ mô hình đơn giản hóa, dùng cho dạy học; tốc độ quay trên hình được làm chậm để dễ quan sát.</p>
+  </div>
+</section>
+
+<style>
+.sec-h{text-align:center;max-width:820px;margin:0 auto 26px}
+.sec-h .badge{margin-bottom:18px}
+.sec-h h2{font-size:clamp(30px,3.8vw,44px);font-weight:800}
+.sec-h h2 span{background:linear-gradient(100deg,#2458d3,#477df3);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sec-h p{margin:14px 0 0;color:var(--purple);font-weight:600;font-size:18px}
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:18px}
+@media(max-width:900px){.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){.steps{grid-template-columns:minmax(0,1fr)}}
+.st{padding:18px;border-radius:20px}
+.st .n{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;font-weight:800;color:#fff;background:linear-gradient(135deg,#285ee8,#4f86f7);margin-bottom:12px;box-shadow:0 5px 12px rgba(40,94,232,.25)}
+.st b{display:block;font-size:16px;margin-bottom:4px;color:var(--h)}.st span{color:var(--mut);font-size:14px}
+.work{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:16px}
+@media(max-width:960px){.work{grid-template-columns:minmax(0,1fr)}}
+.fm{display:grid;gap:12px}
+.f2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+@media(max-width:480px){.f2{grid-template-columns:minmax(0,1fr)}}
+.fm label{display:grid;gap:5px;font-size:14px;color:#303b50;font-weight:600}
+.fm input[type=text],.fm input[type=url],.fm select,.fm textarea,.imp textarea,.tool input,.tool select{width:100%;min-height:46px;padding:10px 12px;border-radius:12px;border:1px solid #d3deef;background:#fbfdff;font-size:16px;color:var(--ink)}
+.fm input:focus,.fm textarea:focus,.fm select:focus{border-color:#285ee8;box-shadow:0 0 0 3px rgba(40,94,232,.15);outline:none}
+.fm textarea{min-height:84px;resize:vertical}
+.fm textarea.code{min-height:200px;font:13px/1.5 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;word-break:break-all;tab-size:2;background:#0f1b33;color:#d8e4ff;border-color:#0f1b33}
+.req{color:var(--mag)}
+.acts{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.pvw{display:flex;flex-direction:column;gap:10px}
+.frame{position:relative;flex:1;min-height:440px;border-radius:16px;overflow:hidden;background:#fff;border:1px solid var(--line)}
+.frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#fff}
+.empty{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:24px;background:radial-gradient(circle,rgba(69,105,169,.16) 1px,transparent 1.5px) 0 0/16px 16px,#f5f8ff;color:var(--mut)}
+.empty b{display:block;color:var(--h);font-size:18px;margin-bottom:6px}
+.msg{min-height:22px;margin:0;font-size:14px;color:var(--mut)}
+.msg.ok{color:var(--grn);font-weight:600}.msg.err{color:#c0264f;font-weight:600}
+.ideas{display:flex;gap:8px;flex-wrap:wrap}
+.idea{min-height:40px;padding:0 16px;border-radius:99px;border:1px solid #edc647;background:linear-gradient(115deg,#fffbe0,#fff3b8);color:#795921;font-weight:600;font-size:14px;cursor:pointer}
+.idea:hover{box-shadow:0 3px 0 #dfbd54}
+.duo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:16px;margin-bottom:16px}
+@media(max-width:900px){.duo{grid-template-columns:minmax(0,1fr)}}
+.pr textarea{width:100%;min-height:170px;padding:10px 12px;border-radius:12px;border:1px solid #d3deef;background:#fbfdff;font-size:14px;line-height:1.5;resize:vertical;color:var(--ink)}
+.src{display:grid;gap:8px}
+.src .lbl{font-size:14px;color:#303b50;font-weight:600}
+.seg2{display:flex;flex-wrap:wrap;gap:4px;padding:4px;border-radius:14px;background:#f3f7ff;border:1px solid #e2eafa}
+.seg2 button{flex:1 1 auto;min-height:40px;padding:0 12px;border:0;border-radius:10px;background:transparent;color:#303b50;font-weight:600;font-size:14px;cursor:pointer}
+.seg2 button.on{background:linear-gradient(120deg,#285cdb,#5065e9);color:#fff;box-shadow:0 4px 10px rgba(51,89,195,.18)}
+.pn{display:grid;gap:6px}
+.drop{grid-template-columns:auto minmax(0,1fr);align-items:center;gap:12px;padding:14px;border-radius:14px;border:2px dashed #b9c8e3;background:#f8fbff}
+.drop.ok{border-color:#a7e3c8;background:#ecfbf4}
+#fName{font-size:14px;color:var(--mut);overflow-wrap:anywhere}.drop.ok #fName{color:var(--grn);font-weight:600}
+.hint2{font-size:13px;color:var(--mut)}
+.code-out{display:grid;gap:8px;padding:14px;border-radius:14px;background:#ecfbf4;border:1px solid #a7e3c8}
+.code-out textarea{min-height:70px;font:12px/1.4 ui-monospace,monospace;word-break:break-all}
+</style>
+<section id="p-xuong-sang-tao" class="pane" role="tabpanel" aria-labelledby="t-xuong-sang-tao" hidden>
+  <div class="sec-h">
+    <span class="badge">✦ Xưởng mở của cả lớp</span>
+    <h2>Mỗi câu hỏi là một <span>động cơ chờ được chế tạo</span></h2>
+    <p>Đặt câu hỏi, nhờ AI viết mã, đối chiếu với SGK rồi đăng lên triển lãm để các bạn chạy thử và phối lại.</p>
+  </div>
+  <div class="steps">
+    <div class="st"><div class="n">1</div><b>Đặt câu hỏi</b><span>Chọn một hiện tượng về năng lượng, điện, từ hoặc nhiệt mà nhóm muốn tìm hiểu.</span></div>
+    <div class="st"><div class="n">2</div><b>Nhờ AI viết mã</b><span>Dùng câu lệnh mẫu bên dưới với Claude, ChatGPT hoặc Gemini để nhận một tệp HTML.</span></div>
+    <div class="st"><div class="n">3</div><b>Kiểm chứng</b><span>Chạy thử, so công thức và số liệu với SGK, sửa đến khi mô phỏng đúng.</span></div>
+    <div class="st"><div class="n">4</div><b>Đăng và phối lại</b><span>Đăng lên triển lãm; bạn khác có thể mở mã của nhóm em để phát triển tiếp.</span></div>
+  </div>
+
+  <div class="duo">
+    <div class="card"><h3>Gợi ý đề tài</h3><div class="ideas" id="ideas"></div></div>
+    <div class="card pr"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px"><h3 style="margin:0">Câu lệnh mẫu gửi cho AI</h3><button type="button" class="btn pri sm" id="bCopyP">Sao chép câu lệnh</button></div>
+      <textarea id="fPrompt" readonly aria-label="Câu lệnh mẫu"></textarea>
+      <p class="note" style="margin:6px 0 0">Câu lệnh tự điền theo tên mô phỏng, câu hỏi và công thức SGK nhóm em nhập ở Bàn chế tạo.</p>
+    </div>
+  </div>
+
+  <div class="work">
+    <form class="card fm" id="fm" novalidate>
+      <h3 style="margin:0">Bàn chế tạo</h3>
+      <label><span>Tên mô phỏng <span class="req">*</span></span><input type="text" id="fTitle" maxlength="90" required placeholder="Ví dụ: Máy phát điện xoay chiều mini"></label>
+      <div class="f2">
+        <label><span>Nhóm / tác giả <span class="req">*</span></span><input type="text" id="fGroup" maxlength="60" required placeholder="Nhóm 3"></label>
+        <label>Lớp<input type="text" id="fCls" maxlength="20" placeholder="12A1"></label>
+      </div>
+      <label>Khối lớp<select id="fTopic"></select></label>
+      <label>Câu hỏi nghiên cứu<textarea id="fQ" maxlength="400" placeholder="Hiệu suất động cơ thay đổi thế nào khi tăng hiệu điện thế?"></textarea></label>
+      <label>Kiến thức SGK dùng để đối chiếu<input type="text" id="fSgk" maxlength="160" placeholder="F = B·I·L·sinα; quy tắc bàn tay trái"></label>
+      <div class="src">
+        <span class="lbl">Mô phỏng của nhóm <span class="req">*</span></span>
+        <div class="seg2" role="group" aria-label="Cách nộp mô phỏng"><button type="button" data-src="file" class="on">Tải tệp .html</button><button type="button" data-src="link">Dán link</button><button type="button" data-src="code">Dán mã</button></div>
+        <div class="pn drop" data-pane="file"><label class="btn silver sm" style="cursor:pointer">Chọn tệp .html<input type="file" id="fFile" accept=".html,.htm,text/html" hidden></label><span id="fName">Chưa chọn tệp. Tệp do AI tạo thường có đuôi .html</span></div>
+        <div class="pn" data-pane="link" hidden><input type="url" id="fLink" maxlength="400" placeholder="https://… (link chia sẻ từ Claude, Gemini, CodePen…)" aria-label="Link mô phỏng"><span class="hint2">Mô phỏng nộp bằng link sẽ mở ở tab mới khi bấm Chạy.</span></div>
+        <div class="pn" data-pane="code" hidden><textarea class="code" id="fCode" spellcheck="false" placeholder="Dán toàn bộ mã HTML mà AI tạo ra vào đây…" aria-label="Mã HTML"></textarea></div>
+      </div>
+      <div class="acts">
+        <button type="button" class="btn silver" id="bRun">Chạy thử</button>
+        <button type="submit" class="btn pri" id="bPost">Đăng lên triển lãm ↗</button>
+        <button type="button" class="btn ghost" id="bClear">Làm mới</button>
+        <button type="button" class="btn ghost" data-go="trien-lam">Xem phòng triển lãm →</button>
+        <a class="btn silver" id="bSubmit" hidden target="_blank" rel="noopener">Nộp bài cho thầy/cô ↗</a>
+      </div>
+      <p class="msg" id="fMsg" role="status"></p>
+      <div class="code-out" id="subBox" hidden>
+        <b>Mã nộp bài của nhóm</b>
+        <span style="font-size:14px;color:var(--mut)">Tài khoản này chưa có quyền ghi vào kho chung, nên bài được lưu trên máy này. Sao chép mã dưới đây gửi giáo viên để đưa lên triển lãm.</span>
+        <textarea id="subCode" readonly></textarea>
+        <div class="acts"><button type="button" class="btn ghost sm" id="bCopyS">Sao chép mã nộp</button></div>
+      </div>
+    </form>
+    <div class="card pvw">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><h3 style="margin:0" id="pvT">Khung chạy thử</h3><span class="msg" id="pvS"></span></div>
+      <div class="frame" id="frame"><div class="empty"><div><b>Chưa có mô phỏng</b>Dán mã HTML rồi nhấn “Chạy thử”.<br>Mô phỏng chạy trong khung an toàn, tách biệt với trang.</div></div></div>
+    </div>
+  </div>
+
+<style>
+.galH{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap;margin:38px 0 14px}
+.galH h2{font-size:clamp(26px,3vw,36px);font-weight:800}
+.tool{display:flex;gap:8px;flex-wrap:wrap}.tool input{width:230px}.tool select{width:auto}
+.store{display:inline-flex;align-items:center;gap:8px;font-size:14px;color:var(--mut);margin-top:6px}
+.store i{width:9px;height:9px;border-radius:50%;background:#f2b705}
+.store.ok i{background:var(--grn)}.store.bad i{background:#c0264f}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+.gc{display:flex;flex-direction:column;gap:8px;padding:18px;border-radius:20px}
+.gc .tags{display:flex;gap:6px;flex-wrap:wrap}
+.tag{padding:3px 10px;border-radius:99px;font-size:13px;font-weight:600;background:#e9f0ff;color:#2453c7}
+.tag.w{background:#fff3b8;color:#795921}.tag.l{background:#f0f2f6;color:var(--mut)}
+.gc h4{font-size:18px}
+.gc .by{color:var(--purple);font-size:14px;font-weight:600}
+.gc p{margin:0;font-size:14px;color:#3d4d6a;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.gc .acts{margin-top:auto;padding-top:6px}
+.gEmpty{grid-column:1/-1;padding:30px;text-align:center;border-radius:20px;border:1px dashed #b9c8e3;color:var(--mut);background:rgba(255,255,255,.6)}
+.imp{margin-top:20px}
+.imp textarea{min-height:80px;font:12px/1.4 ui-monospace,monospace}
+.modal{position:fixed;inset:0;z-index:50;background:rgba(18,36,67,.55);display:grid;place-items:center;padding:16px}
+.modal[hidden]{display:none}
+.mbox{width:min(1100px,100%);height:min(820px,100%);display:flex;flex-direction:column;border-radius:22px;overflow:hidden;background:#fff;border:1px solid var(--line);box-shadow:0 30px 80px rgba(18,36,67,.35)}
+.mhead{display:flex;justify-content:space-between;gap:10px;align-items:start;padding:14px 18px;border-bottom:1px solid var(--line);background:linear-gradient(120deg,#edf4ff,#f7f8ff)}
+.mhead h3{font-size:20px}.mhead p{margin:4px 0 0;color:var(--mut);font-size:14px}
+.mbody{position:relative;flex:1;background:#fff}
+.mbody iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.mlink{position:absolute;inset:0;display:grid;place-items:center;background:#f5f8ff;text-align:center;padding:24px}
+</style>
+</section>
+
+<section id="p-trien-lam" class="pane" role="tabpanel" aria-labelledby="t-trien-lam" hidden>
+  <div class="sec-h">
+    <span class="badge">✦ Vật lí 10 · 11 · 12</span>
+    <h2>Phòng <span>triển lãm mô phỏng</span></h2>
+    <p>Chạy thử mô phỏng của thầy cô và các nhóm, rồi bấm “Phối lại” để mang mã về Xưởng sáng tạo phát triển tiếp.</p>
+  </div>
+  <div class="galH" style="margin-top:0">
+    <div><h2>Tất cả mô phỏng</h2><span class="store" id="store"><i></i><span>Đang kết nối kho chung…</span></span></div>
+    <div class="tool"><input type="search" id="gQ" placeholder="Tìm mô phỏng, nhóm…" aria-label="Tìm kiếm"><select id="gT" aria-label="Lọc theo khối lớp"></select></div>
+  </div>
+  <div class="gal" id="gal"></div>
+  <details class="card imp" id="staBox" hidden>
+    <summary style="cursor:pointer;font-weight:700;color:var(--h);min-height:32px">Dành cho giáo viên: cập nhật phòng triển lãm</summary>
+    <ol style="margin:10px 0 12px;padding-left:22px;color:#303b50;font-size:15px;display:grid;gap:6px">
+      <li>Đăng bài của từng nhóm bằng Bàn chế tạo trên máy của thầy/cô (dán link hoặc tải tệp .html, ghi tên nhóm).</li>
+      <li>Muốn bỏ một mô phỏng (kể cả mô phỏng mẫu), bấm <b>Xóa</b> trên thẻ của mô phỏng đó.</li>
+      <li>Bấm “Tải tệp triển lãm” để nhận tệp <b>gallery.json</b> gồm toàn bộ bài đang hiển thị.</li>
+      <li>Tải <b>gallery.json</b> lên cùng thư mục với <b>index.html</b> trên trang lưu trữ. Học sinh tải lại trang là thấy bài mới.</li>
+    </ol>
+    <div class="acts"><button class="btn pri sm" id="bExport">Tải tệp triển lãm (gallery.json)</button><button class="btn ghost sm" id="bRestore">Hiện lại các mô phỏng đã xóa</button><span class="msg" id="expMsg"></span></div>
+  </details>
+  <div class="card imp" id="impBox" hidden>
+    <h3>Duyệt bài nộp bằng mã (dành cho giáo viên)</h3>
+    <p class="note" style="margin:0 0 10px">Dán mã nộp bài học sinh gửi để đưa mô phỏng của các em lên triển lãm chung.</p>
+    <textarea id="impCode" placeholder="XNL1:…" aria-label="Mã nộp bài"></textarea>
+    <div class="acts" style="margin-top:10px"><button class="btn pri sm" id="bImp">Thêm vào triển lãm</button><span class="msg" id="impMsg"></span></div>
+  </div>
+</section>
+</main>
+
+<div class="modal" id="loginM" hidden role="dialog" aria-modal="true" aria-labelledby="lgT">
+  <form class="login" id="lgF" autocomplete="off">
+    <h3 id="lgT">Đăng nhập chế độ giáo viên</h3>
+    <p style="margin:0;color:var(--mut);font-size:14px">Chế độ giáo viên hiện nút Xóa trong phòng triển lãm và mục cập nhật tệp triển lãm.</p>
+    <label>Tên đăng nhập<input id="lgU" type="text" autocomplete="off"></label>
+    <label>Mật khẩu<input id="lgP" type="password" autocomplete="off"></label>
+    <p class="msg err" id="lgE" style="margin:0"></p>
+    <div class="acts"><button type="submit" class="btn pri">Đăng nhập</button><button type="button" class="btn ghost" id="lgC">Hủy</button></div>
+  </form>
+</div>
+
+<div class="modal" id="modal" hidden role="dialog" aria-modal="true" aria-labelledby="mT">
+  <div class="mbox">
+    <div class="mhead"><div><h3 id="mT"></h3><p id="mD"></p></div><button class="btn silver sm" id="mClose">Đóng</button></div>
+    <div class="mbody" id="mB"></div>
+  </div>
+</div>
+
+<style>
+footer{border-top:1px solid #e4ecfa;padding:24px max(4vw,14px);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:var(--mut);font-size:14px;background:linear-gradient(120deg,#edf4ff,#f7f8ff)}
+footer b{color:#2453c7}
+</style>
+<footer><span><b>PhysbotEdu</b> · Hỗ trợ học tập Vật lí THPT</span><span>Mô phỏng chạy trực tiếp trên trình duyệt, không cần cài đặt.</span></footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+{
+/* ==== CẤU HÌNH: dán link Padlet / Google Form / nhóm lớp để học sinh nộp bài, ví dụ 'https://padlet.com/...' ==== */
+const SUBMIT_URL='';
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=(x,d=1)=>(isFinite(x)?x:0).toFixed(d).replace('.',',');
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const HAS3D=!!(window.THREE&&THREE.OrbitControls)&&(()=>{try{const c=document.createElement('canvas');return !!(c.getContext('webgl2')||c.getContext('webgl'))}catch(e){return false}})();
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const HP=Math.PI/2;
+
+/* ---------- parameters & physics ---------- */
+const SIMS={
+ dc:{name:'Động cơ điện một chiều',sub:'Khung dây mang dòng điện đặt trong từ trường của nam châm chịu lực từ và quay.',
+  ctrls:[{k:'U',l:'Hiệu điện thế nguồn U',min:0,max:12,step:.5,v:4.5,u:'V',d:1},{k:'B',l:'Cảm ứng từ B',min:.05,max:.6,step:.01,v:.3,u:'T',d:2},{k:'N',l:'Số vòng dây N',min:10,max:300,step:10,v:100,u:'vòng',d:0},{k:'vis',l:'Tốc độ hiển thị',min:2,max:20,step:1,v:6,u:'',d:0}],
+  tg:[{k:'on',l:'Đóng công tắc',v:true},{k:'rev',l:'Đảo cực nguồn',v:false},{k:'field',l:'Hiện đường sức từ',v:true},{k:'force',l:'Hiện lực từ F',v:true}],
+  formula:'F = N·B·I·L·sinα (α = 90°) · Mô-men M = N·B·I·S·|sinθ|'},
+ st:{name:'Động cơ Stirling và máy phát',sub:'Khí trong xi lanh nóng lên giãn nở, nguội đi co lại, đẩy pít-tông làm bánh đà quay và kéo máy phát.',
+  ctrls:[{k:'P',l:'Công suất nhiệt đèn cồn',min:10,max:80,step:1,v:40,u:'W',d:0},{k:'Tc',l:'Nhiệt độ nguồn lạnh T₂',min:280,max:340,step:1,v:300,u:'K',d:0},{k:'vis',l:'Tốc độ hiển thị',min:2,max:20,step:1,v:6,u:'',d:0}],
+  tg:[{k:'flame',l:'Thắp đèn cồn',v:true},{k:'load',l:'Nối đèn LED vào máy phát',v:true}],
+  formula:'H ≤ 1 − T₂/T₁ · Công chu trình A = diện tích vòng p–V'}
+};
+const P={dc:{},st:{}};
+for(const id in SIMS){for(const c of SIMS[id].ctrls)P[id][c.k]=c.v;for(const t of SIMS[id].tg)P[id][t.k]=t.v}
+const S={dc:{w:0,th:.5,I:0,Pin:0,Ph:0,Pm:0,F:0,M:0},st:{Th:540,w:90,phi:0,etaC:0,Q:0,Pm:0,Pe:0,led:0}};
+
+function stepDC(p,s,dt){
+ const A=.0012,L=.04,k=p.N*p.B*A,ke=k*2/Math.PI,R=.5+.012*p.N,J=2e-5+p.N*1e-7,b=3e-4,tf=2e-4;
+ const n=8,h=dt/n;
+ for(let i=0;i<n;i++){
+  s.I=p.on?(p.U-ke*s.w)/R:0;
+  const te=ke*s.I;let tq=te-b*s.w-(s.w>.05?tf:Math.min(tf,Math.max(0,te)));
+  s.w=Math.max(0,s.w+tq/J*h);
+ }
+ s.Pin=(p.on?p.U:0)*s.I;s.Ph=s.I*s.I*R;s.Pm=ke*s.I*s.w;s.F=p.N*p.B*s.I*L;s.M=p.N*p.B*s.I*A;
+ s.th-=(p.rev?-1:1)*s.w*p.vis/100*dt;
+}
+function stepST(p,s,dt){
+ const tgt=p.Tc+(p.flame?6.2*p.P:0);
+ s.Th+=(tgt-s.Th)*(1-Math.exp(-dt/4));
+ const dT=s.Th-p.Tc;let wt=dT>55?Math.min(160,.55*(dT-55)):0;if(p.load)wt*=.85;
+ s.w+=(wt-s.w)*(1-Math.exp(-dt/1.8));
+ s.phi+=s.w*p.vis/100*dt;
+ s.etaC=Math.max(0,1-p.Tc/s.Th);s.Q=Math.max(0,dT/6.2);
+ const run=Math.min(1,s.w/60);s.Pm=.12*s.etaC*run*s.Q;s.Pe=p.load?.6*s.Pm:0;s.led=clamp(s.Pe/.3,0,1);
+}
+const VD=30,VPS=12,VDEAD=8,MR=100*(VD+VPS/2+VDEAD)/300;
+function pv(phi,Th,Tc){const hf=(1+Math.sin(phi))/2,vp=VPS*(1-Math.cos(phi))/2,Vh=VD*hf,Vc=VD*(1-hf)+vp;return[VD+vp+VDEAD,MR/(Vh/Th+Vc/Tc+VDEAD/((Th+Tc)/2))]}
+
+/* ---------- 3D builders ---------- */
+let V=null;
+function mats(){
+ const std=(c,m,r,o)=>new THREE.MeshStandardMaterial(Object.assign({color:c,metalness:m,roughness:r},o||{}));
+ const wc=document.createElement('canvas');wc.width=1024;wc.height=512;const x=wc.getContext('2d');
+ const g=x.createLinearGradient(0,0,0,512);g.addColorStop(0,'#f6b445');g.addColorStop(1,'#e0922a');x.fillStyle=g;x.fillRect(0,0,1024,512);
+ for(let i=0;i<110;i++){x.strokeStyle=`rgba(${160+Math.random()*50|0},${90+Math.random()*40|0},20,${.08+Math.random()*.16})`;x.lineWidth=1+Math.random()*2.5;x.beginPath();const y0=Math.random()*512;for(let X=0;X<=1024;X+=16){const y=y0+Math.sin(X/140+i)*7+Math.sin(X/41+i*2)*2;X?x.lineTo(X,y):x.moveTo(X,y)}x.stroke()}
+ const wt=new THREE.CanvasTexture(wc);wt.encoding=THREE.sRGBEncoding;wt.wrapS=wt.wrapT=THREE.RepeatWrapping;wt.repeat.set(.09,.12);wt.anisotropy=8;
+ const gloss=(c,o)=>new THREE.MeshPhysicalMaterial(Object.assign({color:c,metalness:.1,roughness:.3,clearcoat:.7,clearcoatRoughness:.12,envMapIntensity:.6},o||{}));
+ return{red:gloss(0xa8000c),silver:std(0xf4f7fb,1,.12),steel:std(0xc3ccd6,.95,.2),dark:std(0x1f2530,.6,.35),brass:std(0xffc02e,1,.2),copper:std(0xff7a2a,1,.2),
+  wood:std(0xffffff,0,.5,{map:wt,envMapIntensity:.4}),beige:std(0xffe2a0,.85,.18),blue:gloss(0x0046e0),white:std(0xffffff,.1,.3),black:std(0x101318,.3,.45),
+  glass:new THREE.MeshPhysicalMaterial({color:0xd8f0ff,metalness:0,roughness:.02,transparent:true,opacity:.3,clearcoat:1,depthWrite:false,side:THREE.DoubleSide}),
+  cap:std(0xd5dde6,.95,.18,{emissive:0x000000}),led:std(0xfff3c4,.1,.2,{emissive:0xffd54a,emissiveIntensity:.1,transparent:true,opacity:.92}),
+  field:new THREE.MeshBasicMaterial({color:0x8fd3ff,transparent:true,opacity:.55,depthWrite:false}),arrowG:std(0x18f08a,.2,.35,{emissive:0x0a7a44}),arrowY:std(0xffd21a,.2,.35,{emissive:0x8a6000})}
+}
+function envTex(r){
+ const s=new THREE.Scene(),g=new THREE.SphereGeometry(50,32,16),p=g.attributes.position,col=[];
+ const a=new THREE.Color(0x0b111b),b=new THREE.Color(0x5d6c82);
+ for(let i=0;i<p.count;i++){const t=(p.getY(i)/50+1)/2,c=a.clone().lerp(b,t);col.push(c.r,c.g,c.b)}
+ g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));
+ s.add(new THREE.Mesh(g,new THREE.MeshBasicMaterial({side:THREE.BackSide,vertexColors:true})));
+ const box=(x,y,z,w,h)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({color:0xffffff,side:THREE.DoubleSide}));m.position.set(x,y,z);m.lookAt(0,0,0);s.add(m)};
+ box(0,30,12,34,10);box(-32,12,18,10,22);box(30,16,-12,14,14);box(10,8,34,20,8);box(-20,6,-30,16,8);
+ const pm=new THREE.PMREMGenerator(r);const t=pm.fromScene(s,.04).texture;pm.dispose();return t;
+}
+function stage(r,env){
+ const sc=new THREE.Scene();sc.background=new THREE.Color(0x3f5677);sc.fog=new THREE.Fog(0x3f5677,22,52);sc.environment=env;
+ sc.add(new THREE.HemisphereLight(0xeaf2ff,0x2a3446,.55));{const f2=new THREE.DirectionalLight(0xfff1dc,.55);f2.position.set(-8,6,10);sc.add(f2);const rim=new THREE.DirectionalLight(0xbfd8ff,.6);rim.position.set(-4,8,-10);sc.add(rim)}
+ const d=new THREE.DirectionalLight(0xffffff,1.35);d.position.set(7,13,9);d.castShadow=true;d.shadow.mapSize.set(2048,2048);
+ Object.assign(d.shadow.camera,{left:-9,right:9,top:9,bottom:-9,near:1,far:40});d.shadow.bias=-.0004;d.shadow.radius=4;sc.add(d);
+ const f=new THREE.Mesh(new THREE.PlaneGeometry(140,140),new THREE.MeshStandardMaterial({color:0x0a1322,roughness:1,metalness:0,envMapIntensity:.15}));f.rotation.x=-HP;f.receiveShadow=true;sc.add(f);
+ const gr=new THREE.GridHelper(140,140,0x2a4572,0x1f365c);gr.position.y=.003;gr.material.transparent=true;gr.material.opacity=.55;sc.add(gr);
+ return sc;
+}
+function makeRenderer(cv){const r=new THREE.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'high-performance'});r.setPixelRatio(Math.min(devicePixelRatio||1,2));r.outputEncoding=THREE.sRGBEncoding;r.toneMapping=THREE.NoToneMapping;r.physicallyCorrectLights=false;r.shadowMap.enabled=true;r.shadowMap.type=THREE.PCFSoftShadowMap;return r}
+const v3=(x,y,z)=>new THREE.Vector3(x,y,z);
+function mesh(geo,mat,x,y,z,par,noShadow){const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);m.castShadow=!noShadow;m.receiveShadow=true;par.add(m);return m}
+function base(w,d,M,par){
+ const s=new THREE.Shape(),r=.35,hw=w/2-.1,hd=d/2-.1;
+ s.moveTo(-hw+r,-hd);s.lineTo(hw-r,-hd);s.quadraticCurveTo(hw,-hd,hw,-hd+r);s.lineTo(hw,hd-r);s.quadraticCurveTo(hw,hd,hw-r,hd);s.lineTo(-hw+r,hd);s.quadraticCurveTo(-hw,hd,-hw,hd-r);s.lineTo(-hw,-hd+r);s.quadraticCurveTo(-hw,-hd,-hw+r,-hd);
+ const g=new THREE.ExtrudeGeometry(s,{depth:.3,bevelEnabled:true,bevelSize:.1,bevelThickness:.06,bevelSegments:3,curveSegments:8});g.rotateX(-HP);g.translate(0,.06,0);
+ return mesh(g,M.wood,0,0,0,par);
+}
+function between(m,a,b){const d=b.clone().sub(a);m.position.copy(a).add(b).multiplyScalar(.5);m.scale.set(1,d.length(),1);m.quaternion.setFromUnitVectors(v3(0,1,0),d.normalize())}
+function rod(m,a,b){const dx=b.x-a.x,dy=b.y-a.y;m.position.set((a.x+b.x)/2,(a.y+b.y)/2,a.z);m.scale.x=Math.hypot(dx,dy);m.rotation.z=Math.atan2(dy,dx)}
+function label(txt,fg,size){const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d');x.fillStyle=fg;x.font='800 92px Inter,Arial';x.textAlign='center';x.textBaseline='middle';x.fillText(txt,64,70);const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;return new THREE.Mesh(new THREE.PlaneGeometry(size,size),new THREE.MeshBasicMaterial({map:t,transparent:true,depthWrite:false}))}
+function wire(pts,mat,r,par){const m=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(p=>v3(...p))),48,r||.035,8),mat);m.castShadow=true;par.add(m);return m}
+function arrow(mat){const g=new THREE.Group();const sh=new THREE.Mesh(new THREE.CylinderGeometry(.05,.05,1,12),mat);const hd=new THREE.Mesh(new THREE.ConeGeometry(.14,.3,16),mat);g.add(sh,hd);
+ return{g,set(o,d,len){g.position.copy(o);g.quaternion.setFromUnitVectors(v3(0,1,0),d.clone().normalize());const L=Math.max(.05,len-.3);sh.scale.y=L;sh.position.y=L/2;hd.position.y=L+.15}}}
+
+function buildStirling(M){
+ const G=new THREE.Group(),AX=3.0,C=v3(-3.7,3.7,0);
+ base(11.4,5.8,M,G);
+ const cx=(r,len,mat,x,par,ns)=>{const m=mesh(new THREE.CylinderGeometry(r,r,len,56),mat,x,AX,0,par||G,ns);m.rotation.z=HP;return m};
+ const glass=cx(.95,2.7,M.glass,3.35,G,true);glass.receiveShadow=false;
+ cx(.98,.12,M.cap,4.72);
+ for(let i=0;i<4;i++){const a=i*HP+Math.PI/4;const b=mesh(new THREE.CylinderGeometry(.06,.06,.08,12),M.dark,4.8,AX+.42*Math.sin(a),.42*Math.cos(a),G);b.rotation.z=HP}
+ const disp=cx(.8,1.7,M.beige,3.2);
+ cx(1.12,1.5,M.red,1.25);
+ for(let i=0;i<5;i++){const t=mesh(new THREE.TorusGeometry(1.125,.035,8,64),M.white,.62+i*.32,AX,0,G);t.rotation.y=HP}
+ cx(1.22,.16,M.red,2.0);const gr=mesh(new THREE.TorusGeometry(1.0,.07,12,64),M.brass,2.12,AX,0,G);gr.rotation.y=HP;
+ cx(.66,1.5,M.red,-.3);cx(.5,.14,M.silver,-1.1);
+ for(const xr of[-.75,.15]){const t=mesh(new THREE.TorusGeometry(.67,.03,8,48),M.white,xr,AX,0,G);t.rotation.y=HP}
+ mesh(new THREE.BoxGeometry(.7,.34,.36),M.red,.55,AX-.55,.95,G);
+ for(const[x,top]of[[-.3,AX-.66],[1.4,AX-1.12]]){const h=top-.3-.42;mesh(new THREE.CylinderGeometry(.13,.13,h,20),M.silver,x,.42+h/2,0,G);mesh(new THREE.BoxGeometry(.85,.3,.95),M.silver,x,top-.15,0,G);mesh(new THREE.BoxGeometry(1.05,.14,1.05),M.silver,x,.49,0,G)}
+ const leg=new THREE.BoxGeometry(1,.2,.22);
+ for(const z of[-.22,.32]){for(const fx of[-4.7,-2.7]){const l=mesh(leg,M.silver,0,0,0,G);rod(l,v3(fx,.5,z),v3(C.x,C.y,z))}}
+ mesh(new THREE.BoxGeometry(2.4,.14,1.1),M.silver,-3.7,.49,.05,G);
+ const brg=mesh(new THREE.CylinderGeometry(.3,.3,.8,28),M.steel,C.x,C.y,.05,G);brg.rotation.x=HP;
+ const crank=new THREE.Group();crank.position.copy(C);G.add(crank);
+ const sh=mesh(new THREE.CylinderGeometry(.09,.09,2.3,16),M.silver,0,0,.75,crank);sh.rotation.x=HP;
+ const web=mesh(new THREE.CylinderGeometry(.55,.55,.1,32),M.steel,0,0,-.42,crank);web.rotation.x=HP;
+ for(const[a,z]of[[0,-.25],[HP,.15]]){const p=mesh(new THREE.CylinderGeometry(.07,.07,.5,12),M.brass,.42*Math.cos(a),.42*Math.sin(a),z-.05,crank);p.rotation.x=HP}
+ const fly=new THREE.Group();fly.position.z=1.15;crank.add(fly);
+ mesh(new THREE.TorusGeometry(2.0,.16,20,120),M.silver,0,0,0,fly);
+ mesh(new THREE.TorusGeometry(1.8,.1,14,110),M.red,0,0,0,fly);
+ for(let k=0;k<6;k++){const a=k*Math.PI/3,P=(r,t)=>v3(r*Math.cos(t),r*Math.sin(t),0);const cv=new THREE.QuadraticBezierCurve3(P(.3,a),P(1.1,a-.25),P(1.78,a+.35));const s=mesh(new THREE.TubeGeometry(cv,24,.11,10),M.red,0,0,0,fly);s.scale.z=.55}
+ const hub=mesh(new THREE.CylinderGeometry(.38,.38,.42,32),M.silver,0,0,0,fly);hub.rotation.x=HP;
+ const hc=mesh(new THREE.CylinderGeometry(.18,.18,.48,24),M.dark,0,0,0,fly);hc.rotation.x=HP;
+ const pul=mesh(new THREE.CylinderGeometry(.3,.3,.16,32),M.dark,0,0,1.55-C.z,crank);pul.rotation.x=HP;pul.position.z=.4;
+ const rodGeo=new THREE.BoxGeometry(1,.1,.24);const rP=mesh(rodGeo,M.silver,0,0,-.3,G),rD=mesh(rodGeo,M.silver,0,0,.2,G);
+ const blk=new THREE.BoxGeometry(.3,.3,.34);const bP=mesh(blk,M.steel,0,AX,-.3,G),bD=mesh(blk,M.steel,0,AX,.2,G);
+ const prG=new THREE.CylinderGeometry(.06,.06,1,12);const prP=mesh(prG,M.silver,0,0,0,G),prD=mesh(prG,M.silver,0,0,0,G);
+ const gy=1.05,gz=2.15;
+ mesh(new THREE.BoxGeometry(1.1,.3,.9),M.silver,C.x,.57,gz,G);
+ const gb=mesh(new THREE.CylinderGeometry(.5,.5,.8,40),M.silver,C.x,gy,gz,G);gb.rotation.x=HP;
+ const ge=mesh(new THREE.CylinderGeometry(.42,.42,.06,32),M.dark,C.x,gy,gz+.42,G);ge.rotation.x=HP;
+ const gRot=new THREE.Group();gRot.position.set(C.x,gy,1.55);G.add(gRot);
+ const gp=mesh(new THREE.CylinderGeometry(.17,.17,.16,24),M.white,0,0,0,gRot);gp.rotation.x=HP;
+ const gs=mesh(new THREE.BoxGeometry(.05,.3,.18),M.red,0,0,0,gRot);
+ const sp=mesh(new THREE.CylinderGeometry(.04,.04,.3,8),M.silver,0,0,.14,gRot);sp.rotation.x=HP;
+ const beltG=new THREE.CylinderGeometry(.03,.03,1,8);
+ for(const s of[-1,1]){const b=mesh(beltG,M.red,0,0,0,G);between(b,v3(C.x+s*.3,C.y,1.55),v3(C.x+s*.17,gy,1.55))}
+ const lx=-1.5,lz=2.1;
+ mesh(new THREE.CylinderGeometry(.18,.24,.25,24),M.dark,lx,.55,lz,G);mesh(new THREE.CylinderGeometry(.05,.05,.5,12),M.silver,lx,.9,lz,G);
+ const bulb=mesh(new THREE.SphereGeometry(.24,24,16),M.led,lx,1.3,lz,G,true);
+ const ledL=new THREE.PointLight(0xffd35a,0,5,2);ledL.position.set(lx,1.4,lz);G.add(ledL);
+ wire([[C.x+.3,gy-.2,gz+.3],[-2.8,.5,gz+.4],[-2,.5,lz+.2],[lx,.55,lz]],M.red,.03,G);
+ wire([[C.x+.3,gy-.3,gz+.2],[-2.8,.48,gz+.1],[-2,.48,lz-.25],[lx,.5,lz-.1]],M.black,.03,G);
+ const lp=3.7;
+ const jar=mesh(new THREE.CylinderGeometry(.55,.6,.85,40),M.glass,lp,.42+.43,0,G,true);
+ mesh(new THREE.CylinderGeometry(.5,.55,.35,40),new THREE.MeshStandardMaterial({color:0x9fd8ff,transparent:true,opacity:.35,roughness:.1}),lp,.62,0,G,true);
+ mesh(new THREE.CylinderGeometry(.26,.3,.14,24),M.brass,lp,1.33,0,G);
+ mesh(new THREE.CylinderGeometry(.05,.05,.16,8),M.white,lp,1.47,0,G);
+ const flame=new THREE.Group();flame.position.set(lp,1.53,0);G.add(flame);
+ const fo=new THREE.Mesh(new THREE.ConeGeometry(.15,.62,20),new THREE.MeshBasicMaterial({color:0xff6a00,transparent:true,opacity:.95,depthWrite:false,blending:THREE.AdditiveBlending}));fo.position.y=.31;flame.add(fo);
+ const fi=new THREE.Mesh(new THREE.ConeGeometry(.07,.32,16),new THREE.MeshBasicMaterial({color:0xfff5b0}));fi.position.y=.18;flame.add(fi);{const halo=new THREE.Mesh(new THREE.SphereGeometry(.32,16,12),new THREE.MeshBasicMaterial({color:0xff7a10,transparent:true,opacity:.28,depthWrite:false,blending:THREE.AdditiveBlending}));halo.position.y=.3;halo.scale.y=1.4;flame.add(halo)}
+ const fl=new THREE.PointLight(0xff8a20,2,7,2);fl.position.y=.4;flame.add(fl);
+ return{G,cam:[7.6,6.2,10.2],tgt:[-.4,2.6,0],update(p,s,t){
+  const f=s.phi,c=Math.cos(f),sn=Math.sin(f);
+  crank.rotation.z=f;gRot.rotation.z=f*1.9;
+  disp.position.x=3.2-.42*sn;
+  const pinP=v3(C.x+.42*c,C.y+.42*sn,-.3),pinD=v3(C.x-.42*sn,C.y+.42*c,.2);
+  const sP=v3(-2.05+.42*c,AX,-.3),sD=v3(-2.05-.42*sn,AX,.2);
+  rod(rP,pinP,sP);rod(rD,pinD,sD);bP.position.x=sP.x;bD.position.x=sD.x;
+  between(prP,sP,v3(-1.17,AX,-.3));between(prD,sD,v3(-1.17,AX,.2));
+  flame.visible=!!p.flame;
+  if(p.flame){const k=1+.08*Math.sin(t*23)+.05*Math.sin(t*37);flame.scale.set(1/k,k,1/k);fl.intensity=1.1+.3*Math.sin(t*29)}
+  const hot=clamp((s.Th-300)/350,0,1);M.cap.emissive.setRGB(hot*1.2,hot*.3,0);
+  M.led.emissiveIntensity=.08+4.5*s.led;ledL.intensity=2.6*s.led;
+ }};
+}
+
+function buildDC(M){
+ const G=new THREE.Group(),Y=2.15;
+ base(9.6,5.6,M,G);
+ mesh(new THREE.BoxGeometry(2.6,.45,4.1),M.steel,0,.42+.225,0,G);
+ const nP=mesh(new THREE.BoxGeometry(2.6,2.35,.72),M.red,0,.87+1.17,-1.66,G);
+ const sP=mesh(new THREE.BoxGeometry(2.6,2.35,.72),M.blue,0,.87+1.17,1.66,G);
+ for(const[pole,txt]of[[nP,'N'],[sP,'S']]){const a=label(txt,'#ffffff',.9);a.rotation.x=-HP;a.position.set(0,1.18,0);pole.add(a);const b=label(txt,'#ffffff',.9);b.rotation.y=HP;b.position.set(1.31,.2,0);pole.add(b)}
+ for(const x of[2.05,-2.25]){mesh(new THREE.CylinderGeometry(.1,.1,Y-.42,16),M.silver,x,.42+(Y-.42)/2,0,G);const r=mesh(new THREE.TorusGeometry(.14,.05,10,24),M.steel,x,Y,0,G);r.rotation.y=HP;mesh(new THREE.BoxGeometry(.6,.12,.8),M.silver,x,.48,0,G)}
+ const ax=mesh(new THREE.CylinderGeometry(.06,.06,4.9,16),M.silver,-.2,Y,0,G);ax.rotation.z=HP;
+ const rotor=new THREE.Group();rotor.position.set(0,Y,0);G.add(rotor);
+ const path=(w,h,r,z)=>{const p=new THREE.CurvePath(),P=(x,y)=>v3(x,y,z),hw=w/2,hh=h/2;let st=P(-hw+r,-hh);
+  for(const[x1,y1,cX,cY,x2,y2]of[[hw-r,-hh,hw,-hh,hw,-hh+r],[hw,hh-r,hw,hh,hw-r,hh],[-hw+r,hh,-hw,hh,-hw,hh-r],[-hw,-hh+r,-hw,-hh,-hw+r,-hh]]){p.add(new THREE.LineCurve3(st,P(x1,y1)));p.add(new THREE.QuadraticBezierCurve3(P(x1,y1),P(cX,cY),P(x2,y2)));st=P(x2,y2)}return p};
+ for(const z of[-.07,0,.07])mesh(new THREE.TubeGeometry(path(2,1.7,.14,z),180,.04,8,true),M.copper,0,0,0,rotor);
+ for(const s of[-1,1]){wire([[-1,s*.15,0],[-1.3,s*.2,0],[-1.55,s*.2,0]],M.copper,.035,rotor)}
+ for(const st of[.18,Math.PI+.18]){const h=mesh(new THREE.CylinderGeometry(.22,.22,.34,24,1,false,st,Math.PI-.36),M.copper,-1.72,0,0,rotor);h.rotation.z=HP}
+ const core=mesh(new THREE.CylinderGeometry(.17,.17,.36,16),M.dark,-1.72,0,0,rotor);core.rotation.z=HP;
+ const cone=()=>{const c=mesh(new THREE.ConeGeometry(.09,.24,14),M.arrowY,0,0,0,rotor,true);return c};
+ const cA=[cone(),cone()],cB=[cone(),cone()];cA.forEach((c,i)=>c.position.set(i?.5:-.5,.85,0));cB.forEach((c,i)=>c.position.set(i?.5:-.5,-.85,0));
+ for(const s of[-1,1]){mesh(new THREE.BoxGeometry(.22,.16,.2),M.black,-1.72,Y,s*.33,G);const arm=mesh(new THREE.BoxGeometry(.04,1,.04),M.silver,0,0,0,G);between(arm,v3(-1.72,Y-.05,s*.42),v3(-1.72,.5,s*.85));mesh(new THREE.BoxGeometry(.3,.12,.3),M.brass,-1.72,.48,s*.85,G)}
+ const bat=new THREE.Group();bat.position.set(-3.35,.42,1.55);G.add(bat);
+ mesh(new THREE.BoxGeometry(1.9,.18,.8),M.dark,0,.09,0,bat);
+ const cell=mesh(new THREE.CylinderGeometry(.3,.3,1.5,32),M.black,0,.48,0,bat);cell.rotation.z=HP;
+ const cr=mesh(new THREE.CylinderGeometry(.305,.305,.45,32),M.red,.55,.48,0,bat);cr.rotation.z=HP;
+ const tp=mesh(new THREE.CylinderGeometry(.1,.1,.12,16),M.silver,.82,.48,0,bat);tp.rotation.z=HP;
+ const lp=label('+','#ffffff',.4);lp.position.set(.55,.8,0);lp.rotation.x=-HP;bat.add(lp);const lm=label('−','#ffffff',.4);lm.position.set(-.45,.8,0);lm.rotation.x=-HP;bat.add(lm);
+ const wP=wire([[-2.45,.9,1.55],[-2.1,.75,1.3],[-1.72,.6,.95]],M.red,.035,G),wM=wire([[-4.15,.9,1.55],[-4.2,.6,.6],[-3,.55,-.85],[-1.72,.6,-.95]],M.black,.035,G);
+ const field=new THREE.Group();G.add(field);
+ for(const x of[-.9,0,.9])for(const y of[-.65,0,.65]){const l=mesh(new THREE.CylinderGeometry(.018,.018,2.5,6),M.field,x,Y+y,0,field,true);l.rotation.x=HP;const h=mesh(new THREE.ConeGeometry(.07,.2,10),M.field,x,Y+y,.55,field,true);h.rotation.x=HP}
+ const fA=arrow(M.arrowG),fB=arrow(M.arrowG);G.add(fA.g,fB.g);
+ return{G,cam:[6.6,5.4,7.8],tgt:[-.4,1.8,0],update(p,s){
+  rotor.rotation.x=s.th;const pol=p.rev?-1:1,on=s.I>1e-3,len=.45+1.1*clamp(Math.abs(s.F)/3,0,1);
+  for(const[yy,cs,ar]of[[.85,cA,fA],[-.85,cB,fB]]){const z=yy*Math.sin(s.th),y=yy*Math.cos(s.th),sg=z>=0?1:-1,Ix=-pol*sg;
+   cs.forEach(c=>{c.rotation.z=Ix>0?-HP:HP;c.visible=on});ar.set(v3(0,Y+y,z),v3(0,pol*sg,0),len);ar.g.visible=p.force&&on}
+  field.visible=!!p.field;
+ }};
+}
+
+/* ---------- 2D drawings ---------- */
+function draw2DST(x,W,H,p,s,t,lab){
+ x.clearRect(0,0,W,H);
+ const bg=x.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#4f6a90');bg.addColorStop(1,'#33486a');x.fillStyle=bg;x.fillRect(0,0,W,H);
+ x.strokeStyle='rgba(255,255,255,.07)';x.lineWidth=1;for(let i=0;i<W;i+=28){x.beginPath();x.moveTo(i,0);x.lineTo(i,H);x.stroke()}for(let i=0;i<H;i+=28){x.beginPath();x.moveTo(0,i);x.lineTo(W,i);x.stroke()}
+ const sc=Math.min(W/12.4,H/7.2)*.94,ox=W/2-(-.4)*sc,oy=H/2+3.0*sc,X=v=>ox+v*sc,Y=v=>oy-v*sc;
+ const rr=(a,b,c,d,r,f,st)=>{x.beginPath();x.roundRect?x.roundRect(X(a),Y(d),(c-a)*sc,(d-b)*sc,r):x.rect(X(a),Y(d),(c-a)*sc,(d-b)*sc);if(f){x.fillStyle=f;x.fill()}if(st){x.strokeStyle=st;x.lineWidth=2;x.stroke()}};
+ rr(-5.6,0,5.6,.45,8,'#ffb93a','#d4891c');
+ const f=s.phi,c=Math.cos(f),sn=Math.sin(f),AX=3,C={x:-3.7,y:3.7};
+ // lamp + flame
+ rr(3.15,.45,4.25,1.28,6,'rgba(190,225,255,.35)','rgba(255,255,255,.5)');rr(3.45,1.28,3.95,1.42,3,'#ffc02e');
+ if(p.flame){const k=1+.08*Math.sin(t*23);x.fillStyle='#ff6a00';x.beginPath();x.moveTo(X(3.55),Y(1.48));x.quadraticCurveTo(X(3.7),Y(1.5+.75*k),X(3.7),Y(1.5+.7*k));x.quadraticCurveTo(X(3.7),Y(1.5+.75*k),X(3.85),Y(1.48));x.fill();x.fillStyle='#fff2a0';x.beginPath();x.ellipse(X(3.7),Y(1.66),.06*sc,.14*sc,0,0,7);x.fill()}
+ // supports
+ for(const[px,top]of[[-.3,2.34],[1.4,1.88]]){x.fillStyle='#cfd6de';x.fillRect(X(px)-.12*sc,Y(top),.24*sc,(top-.45)*sc)}
+ // hot glass cylinder with gas
+ const xd=3.2-.42*sn,hot=clamp((s.Th-300)/350,0,1);
+ const gx=x.createLinearGradient(X(2),0,X(4.7),0);gx.addColorStop(0,'rgba(40,130,255,.75)');gx.addColorStop(1,`rgba(255,${120-80*hot|0},60,${.35+.45*hot})`);
+ rr(2.0,2.05,4.7,3.95,10,gx,'rgba(255,255,255,.8)');
+ rr(xd-.85,2.24,xd+.85,3.76,8,'#ffe09a','#c9a052');
+ rr(4.66,2.0,4.8,4.0,2,`rgb(${170+85*hot|0},${178-60*hot|0},${189-120*hot|0})`);
+ // cooling fins + power cylinder
+ rr(.5,1.88,2.0,4.12,6,'#f0142a');x.strokeStyle='#fff';x.lineWidth=2;for(let i=0;i<5;i++){x.beginPath();x.moveTo(X(.62+i*.32),Y(1.9));x.lineTo(X(.62+i*.32),Y(4.1));x.stroke()}
+ rr(1.92,1.78,2.08,4.22,3,'#b80d1c');
+ rr(-1.05,2.34,.45,3.66,6,'#f0142a');rr(-.95,2.45,.35,3.55,4,'#3a2024');
+ const xp=-.55+.42*c;rr(xp-.18,2.47,xp+.18,3.53,3,'#e3e8ee');rr(-1.17,2.5,-1.03,3.5,2,'#e3e8ee');
+ // crank rods
+ const pinP={x:C.x+.42*c,y:C.y+.42*sn},pinD={x:C.x-.42*sn,y:C.y+.42*c},sP=-2.05+.42*c,sD=-2.05-.42*sn;
+ const ln=(a,b,d,e,col,w)=>{x.strokeStyle=col;x.lineWidth=w;x.lineCap='round';x.beginPath();x.moveTo(X(a),Y(b));x.lineTo(X(d),Y(e));x.stroke()};
+ ln(sP,AX-.08,xp,AX-.08,'#e3e8ee',4);ln(sD,AX+.08,-1.1,AX+.08,'#aeb7c1',3);
+ // flywheel
+ x.lineWidth=.3*sc;x.strokeStyle='#f4f7fb';x.beginPath();x.arc(X(C.x),Y(C.y),2*sc,0,7);x.stroke();
+ x.lineWidth=.16*sc;x.strokeStyle='#f0142a';x.beginPath();x.arc(X(C.x),Y(C.y),1.78*sc,0,7);x.stroke();
+ x.strokeStyle='#f0142a';x.lineWidth=.14*sc;for(let k=0;k<6;k++){const a=f+k*Math.PI/3;x.beginPath();x.moveTo(X(C.x+.3*Math.cos(a)),Y(C.y+.3*Math.sin(a)));x.quadraticCurveTo(X(C.x+1.1*Math.cos(a-.25)),Y(C.y+1.1*Math.sin(a-.25)),X(C.x+1.75*Math.cos(a+.35)),Y(C.y+1.75*Math.sin(a+.35)));x.stroke()}
+ x.fillStyle='#e3e8ee';x.beginPath();x.arc(X(C.x),Y(C.y),.38*sc,0,7);x.fill();
+ ln(pinP.x,pinP.y,sP,AX-.08,'#f4f6f8',.12*sc);ln(pinD.x,pinD.y,sD,AX+.08,'#c7cfd8',.1*sc);
+ x.fillStyle='#ffc02e';for(const q of[pinP,pinD]){x.beginPath();x.arc(X(q.x),Y(q.y),.08*sc,0,7);x.fill()}
+ // generator + belt + led
+ ln(C.x-.3,C.y,C.x-.17,1.05,'#f0142a',2);ln(C.x+.3,C.y,C.x+.17,1.05,'#f0142a',2);
+ x.fillStyle='#cfd6de';x.beginPath();x.arc(X(C.x),Y(1.05),.5*sc,0,7);x.fill();x.fillStyle='#f4f6f8';x.beginPath();x.arc(X(C.x),Y(1.05),.17*sc,0,7);x.fill();
+ const ga=f*1.9;ln(C.x,1.05,C.x+.15*Math.cos(ga),1.05+.15*Math.sin(ga),'#f0142a',3);
+ x.strokeStyle='#e1313b';x.lineWidth=2;x.beginPath();x.moveTo(X(C.x+.5),Y(.9));x.quadraticCurveTo(X(-2.4),Y(.55),X(-1.5),Y(1.1));x.stroke();
+ if(s.led>0){const g2=x.createRadialGradient(X(-1.5),Y(1.3),0,X(-1.5),Y(1.3),1.3*sc);g2.addColorStop(0,`rgba(255,220,90,${.75*s.led})`);g2.addColorStop(1,'rgba(255,220,90,0)');x.fillStyle=g2;x.beginPath();x.arc(X(-1.5),Y(1.3),1.3*sc,0,7);x.fill()}
+ x.fillStyle=`rgb(255,${200+40*s.led|0},${120+60*s.led|0})`;x.beginPath();x.arc(X(-1.5),Y(1.3),.24*sc,0,7);x.fill();
+ if(lab){x.font=`600 ${Math.max(12,Math.min(15,sc*.36))|0}px Inter,sans-serif`;x.fillStyle='#fff';x.textAlign='center';
+  const L=(t1,a,b)=>{const w=x.measureText(t1).width+14;x.fillStyle='rgba(20,27,36,.78)';x.beginPath();x.roundRect?x.roundRect(X(a)-w/2,Y(b)-12,w,24,8):x.rect(X(a)-w/2,Y(b)-12,w,24);x.fill();x.fillStyle='#fff';x.fillText(t1,X(a),Y(b)+5)};
+  L('Nguồn nóng T₁ = '+Math.round(s.Th)+' K',3.75,4.45);L('Tản nhiệt (nguồn lạnh)',1.25,5.0);L('Pít-tông dịch chuyển',xd,3.0);L('Pít-tông công',-.3,4.15);L('Bánh đà',C.x,6.05);L('Máy phát',C.x-1.3,.95);L('Đèn LED',-1.5,1.95)}
+}
+function draw2DDC(x,W,H,p,s){
+ x.clearRect(0,0,W,H);const bg=x.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#4f6a90');bg.addColorStop(1,'#33486a');x.fillStyle=bg;x.fillRect(0,0,W,H);
+ x.strokeStyle='rgba(255,255,255,.07)';for(let i=0;i<W;i+=28){x.beginPath();x.moveTo(i,0);x.lineTo(i,H);x.stroke()}for(let i=0;i<H;i+=28){x.beginPath();x.moveTo(0,i);x.lineTo(W,i);x.stroke()}
+ const sc=Math.min(W/6.4,H/5.8),cx=W/2,cy=H/2+.1*sc,Z=z=>cx+z*sc,Yy=y=>cy-y*sc;
+ const fs=Math.max(12,Math.min(16,sc*.16))|0;x.font=`800 ${fs*2}px Inter,sans-serif`;x.textAlign='center';x.textBaseline='middle';
+ const blk=(a,b,col,t)=>{x.fillStyle=col;x.beginPath();x.roundRect?x.roundRect(Z(a),Yy(1.25),(b-a)*sc,2.5*sc,10):x.rect(Z(a),Yy(1.25),(b-a)*sc,2.5*sc);x.fill();x.fillStyle='#fff';x.fillText(t,Z((a+b)/2),cy)};
+ blk(-2.3,-1.3,'#f0142a','N');blk(1.3,2.3,'#0a5cff','S');
+ if(p.field){x.strokeStyle='rgba(143,211,255,.75)';x.fillStyle='rgba(143,211,255,.9)';x.lineWidth=2;x.setLineDash([6,6]);for(const y of[-.9,-.45,0,.45,.9]){x.beginPath();x.moveTo(Z(-1.25),Yy(y));x.lineTo(Z(1.25),Yy(y));x.stroke()}x.setLineDash([]);for(const y of[-.9,0,.9]){x.beginPath();x.moveTo(Z(1.05),Yy(y)-6);x.lineTo(Z(1.2),Yy(y));x.lineTo(Z(1.05),Yy(y)+6);x.fill()}}
+ const pol=p.rev?-1:1,on=s.I>1e-3,a={z:.85*Math.sin(s.th),y:.85*Math.cos(s.th)},b={z:-a.z,y:-a.y};
+ x.strokeStyle='#ff7a2a';x.lineWidth=.12*sc;x.lineCap='round';x.beginPath();x.moveTo(Z(a.z),Yy(a.y));x.lineTo(Z(b.z),Yy(b.y));x.stroke();
+ x.strokeStyle='#2b3038';x.lineWidth=.1*sc;x.beginPath();x.arc(cx,cy,.24*sc,s.th*-1+.2-HP,s.th*-1+Math.PI-.2-HP);x.stroke();x.beginPath();x.arc(cx,cy,.24*sc,s.th*-1+Math.PI+.2-HP,s.th*-1+2*Math.PI-.2-HP);x.stroke();
+ x.strokeStyle='#ff7a2a';x.lineWidth=.07*sc;x.beginPath();x.arc(cx,cy,.24*sc,-s.th+.2-HP,-s.th+Math.PI-.2-HP);x.stroke();x.beginPath();x.arc(cx,cy,.24*sc,-s.th+Math.PI+.2-HP,-s.th+2*Math.PI-.2-HP);x.stroke();
+ x.fillStyle='#15181d';x.fillRect(Z(-.42),cy-.08*sc,.12*sc,.16*sc);x.fillRect(Z(.3),cy-.08*sc,.12*sc,.16*sc);
+ x.fillStyle='#e3e8ee';x.beginPath();x.arc(cx,cy,.07*sc,0,7);x.fill();
+ for(const q of[a,b]){const sg=q.z>=0?1:-1,Ix=-pol*sg,X0=Z(q.z),Y0=Yy(q.y),r=.17*sc;
+  x.fillStyle='#f4f6f8';x.strokeStyle='#ff7a2a';x.lineWidth=3;x.beginPath();x.arc(X0,Y0,r,0,7);x.fill();x.stroke();
+  if(on){x.strokeStyle=x.fillStyle='#15181d';x.lineWidth=3;if(Ix>0){x.beginPath();x.moveTo(X0-r*.6,Y0-r*.6);x.lineTo(X0+r*.6,Y0+r*.6);x.moveTo(X0+r*.6,Y0-r*.6);x.lineTo(X0-r*.6,Y0+r*.6);x.stroke()}else{x.beginPath();x.arc(X0,Y0,r*.28,0,7);x.fill()}
+   if(p.force){const L=(.45+.7*clamp(Math.abs(s.F)/3,0,1))*sc,d=pol*sg;x.strokeStyle=x.fillStyle='#3ed39a';x.lineWidth=5;x.beginPath();x.moveTo(X0,Y0-d*r);x.lineTo(X0,Y0-d*(r+L));x.stroke();x.beginPath();x.moveTo(X0-9,Y0-d*(r+L-14));x.lineTo(X0,Y0-d*(r+L+4));x.lineTo(X0+9,Y0-d*(r+L-14));x.fill();x.font=`700 ${fs}px Inter,sans-serif`;x.fillText('F',X0+18,Y0-d*(r+L*.6))}}}
+ x.font=`600 ${fs}px Inter,sans-serif`;x.fillStyle='#fff';x.textAlign='left';
+ x.fillText(W<560?'⊗ dòng điện vào · ⊙ dòng điện ra':'Nhìn dọc trục quay · ⊗ dòng điện đi vào, ⊙ dòng điện đi ra',14,H-78);
+ const deg=((-s.th*180/Math.PI)%360+360)%360;x.textAlign='right';x.fillText('θ = '+Math.round(deg)+'°',W-14,H-78);
+}
+
+/* ---------- charts & panels ---------- */
+const chart=$('#chart'),cctx=chart.getContext('2d');
+function fitCanvas(cv){const r=cv.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2),w=Math.max(1,Math.round(r.width*d)),h=Math.max(1,Math.round(r.height*d));if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}return[w,h,d]}
+function drawChart(){
+ const[W,H,d]=fitCanvas(chart),x=cctx;x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,W,H);x.scale(d,d);
+ const w=W/d,h=H/d,l=46,r=12,t=14,b=34,pw=w-l-r,ph=h-t-b;
+ x.font='13px Inter,sans-serif';x.fillStyle='#51627f';x.strokeStyle='rgba(18,36,67,.1)';x.lineWidth=1;
+ for(let i=0;i<=4;i++){const yy=t+ph*i/4;x.beginPath();x.moveTo(l,yy);x.lineTo(l+pw,yy);x.stroke()}
+ if(cur==='dc'){
+  const s=S.dc,p=P.dc,M0=Math.max(1e-6,Math.abs(s.M)),mx=Math.max(M0,.002)*1.15;
+  const X=a=>l+pw*a/360,Y=v=>t+ph*(1-(v+mx)/(2*mx));
+  x.strokeStyle='rgba(18,36,67,.3)';x.beginPath();x.moveTo(l,Y(0));x.lineTo(l+pw,Y(0));x.stroke();
+  x.setLineDash([5,5]);x.strokeStyle='#7c8db0';x.lineWidth=2;x.beginPath();for(let a=0;a<=360;a+=3){const v=M0*Math.sin(a*Math.PI/180);a?x.lineTo(X(a),Y(v)):x.moveTo(X(a),Y(v))}x.stroke();x.setLineDash([]);
+  x.strokeStyle='#285ee8';x.lineWidth=3;x.beginPath();for(let a=0;a<=360;a+=3){const v=M0*Math.abs(Math.sin(a*Math.PI/180));a?x.lineTo(X(a),Y(v)):x.moveTo(X(a),Y(v))}x.stroke();
+  const deg=((-s.th*(p.rev?-1:1)*180/Math.PI)%360+360)%360;x.fillStyle='#b92462';x.beginPath();x.arc(X(deg),Y(M0*Math.abs(Math.sin(deg*Math.PI/180))),6,0,7);x.fill();
+  x.fillStyle='#51627f';x.textAlign='center';for(const a of[0,90,180,270,360])x.fillText(a+'°',X(a),h-12);
+  x.textAlign='right';x.fillText(fmt(mx*1000,0),l-6,t+5);x.fillText('0',l-6,Y(0)+4);x.fillText('−'+fmt(mx*1000,0),l-6,t+ph+4);
+  x.textAlign='left';x.fillStyle='#285ee8';x.fillText('có bộ góp',l+6,t+14);x.fillStyle='#7c8db0';x.fillText('không có bộ góp',l+90,t+14);
+ }else{
+  const s=S.st,p=P.st,pts=[];let Wk=0,pr=null;
+  for(let i=0;i<=120;i++){const q=pv(i/120*2*Math.PI,s.Th,p.Tc);pts.push(q);if(pr)Wk+=(q[0]-pr[0])*(q[1]+pr[1])/2;pr=q}
+  const X=v=>l+pw*(v-36)/(52-36),Y=v=>t+ph*(1-(v-60)/(240-60));
+  x.fillStyle='rgba(40,94,232,.14)';x.strokeStyle='#285ee8';x.lineWidth=3;x.beginPath();pts.forEach((q,i)=>i?x.lineTo(X(q[0]),Y(q[1])):x.moveTo(X(q[0]),Y(q[1])));x.closePath();x.fill();x.stroke();
+  const q=pv(s.phi,s.Th,p.Tc);x.fillStyle='#b92462';x.beginPath();x.arc(X(q[0]),Y(q[1]),6,0,7);x.fill();
+  x.fillStyle='#51627f';x.textAlign='center';for(const v of[38,42,46,50])x.fillText(v,X(v),h-12);
+  x.textAlign='right';for(const v of[60,150,240])x.fillText(v,l-6,Y(v)+4);
+  x.textAlign='left';x.fillStyle='#122443';x.font='600 13px Inter,sans-serif';x.fillText('A ≈ '+fmt(Math.abs(Wk),0)+' mJ / chu trình',l+8,t+16);
+  S.st.W=Math.abs(Wk);
+ }
+}
+function flowRows(rows,eta,etaL){
+ const mx=Math.max(1e-9,...rows.map(r=>r[1]));
+ $('#flow').innerHTML=rows.map(r=>`<div class="fr"><div class="t"><span>${esc(r[0])}</span><b>${fmt(r[1],2)} W</b></div><div class="bar"><i style="width:${(100*r[1]/mx).toFixed(1)}%;background:${r[2]}"></i></div></div>`).join('');
+ $('#etaV').textContent=fmt(eta*100,1)+'%';$('#etaL').textContent=etaL;
+}
+function updatePanels(){
+ if(cur==='dc'){const s=S.dc,p=P.dc;
+  $('#hud').innerHTML=`<div class="big"><small>Tốc độ quay</small><b>${Math.round(s.w*60/(2*Math.PI))} vòng/phút</b></div><div><small>Cường độ I</small><b>${fmt(s.I,2)} A</b></div><div><small>Lực từ F</small><b>${fmt(s.F,2)} N</b></div>`;
+  flowRows([['Điện năng nguồn cung cấp (U·I)',s.Pin,'#285ee8'],['Cơ năng của rô-to',s.Pm,'#1f9d6b'],['Nhiệt tỏa ra trên dây (I²R)',s.Ph,'#ff7a5c']],s.Pin>1e-6?s.Pm/s.Pin:0,'hiệu suất chuyển hóa điện → cơ');
+ }else{const s=S.st,p=P.st;
+  $('#hud').innerHTML=`<div class="big"><small>Tốc độ bánh đà</small><b>${Math.round(s.w*60/(2*Math.PI))} vòng/phút</b></div><div><small>T₁ / T₂</small><b>${Math.round(s.Th)} / ${p.Tc} K</b></div><div><small>Đèn LED</small><b>${fmt(s.Pe,2)} W</b></div>`;
+  flowRows([['Nhiệt nhận từ nguồn nóng',s.Q,'#ff9a3c'],['Cơ năng ở bánh đà',s.Pm,'#1f9d6b'],['Điện năng ra đèn LED',s.Pe,'#e0a400'],['Nhiệt thải ra nguồn lạnh',Math.max(0,s.Q-s.Pm),'#7c8db0']],s.Q>1e-6?s.Pm/s.Q:0,'hiệu suất thực · giới hạn 1 − T₂/T₁ = '+fmt(s.etaC*100,0)+'%');
+ }
+}
+const QS={
+ dc:[['Tăng dần U từ 0 V. Tốc độ quay và cường độ dòng điện thay đổi thế nào?','Khi rô-to quay nhanh, khung dây sinh ra suất phản điện động chống lại nguồn, nên I giảm dần đến giá trị ổn định.'],
+  ['Bật “Đảo cực nguồn”. Chiều quay đổi ra sao? Kiểm tra chiều lực từ bằng quy tắc bàn tay trái.','Đổi chiều dòng điện thì lực từ F = B·I·L đổi chiều, mô-men đổi dấu, khung quay ngược lại.'],
+  ['Quan sát đồ thị mô-men. Nếu không có bộ góp, khung dây sẽ chuyển động thế nào?','Không có bộ góp, mô-men đổi dấu sau mỗi nửa vòng nên khung chỉ dao động quanh vị trí cân bằng.'],
+  ['Phần điện năng nào không chuyển thành cơ năng? Đề xuất cách tăng hiệu suất cho mô hình của nhóm em.','Một phần tỏa nhiệt trên điện trở dây (I²R); dùng dây to hơn, nam châm mạnh hơn, giảm ma sát ổ trục.']],
+ st:[['Tắt đèn cồn và quan sát. Vì sao bánh đà không dừng lại ngay?','Đầu nóng nguội dần và bánh đà có quán tính, nên động cơ chạy chậm dần rồi mới dừng.'],
+  ['Giảm chênh lệch nhiệt độ T₁ − T₂. Vòng p–V thay đổi thế nào và diện tích vòng cho biết điều gì?','Vòng hẹp lại; diện tích vòng bằng công khí sinh ra trong một chu trình.'],
+  ['So sánh hiệu suất thực với giới hạn 1 − T₂/T₁. Vì sao hiệu suất thực luôn nhỏ hơn?','Có mất mát do ma sát, rò khí, truyền nhiệt không lí tưởng; không động cơ nhiệt nào vượt giới hạn này.'],
+  ['Chỉ ra chuỗi chuyển hóa năng lượng từ cồn đến ánh sáng của đèn LED.','Hóa năng của cồn → nhiệt năng → cơ năng bánh đà → điện năng máy phát → quang năng của LED.']]};
+
+/* ---------- control rack ---------- */
+let cur='dc',view='3d',autoRot=false;
+function renderCtrl(){
+ const d=SIMS[cur],p=P[cur];
+ $('#ctrl').innerHTML=`<div><h2>${esc(d.name)}</h2><p class="sub">${esc(d.sub)}</p></div>`+
+  d.ctrls.map(c=>`<div class="rg"><label for="c-${c.k}"><span>${esc(c.l)}</span><output id="o-${c.k}"></output></label><input type="range" id="c-${c.k}" min="${c.min}" max="${c.max}" step="${c.step}" value="${p[c.k]}"></div>`).join('')+
+  `<div class="tgs">${d.tg.map(t=>`<label class="tg"><span>${esc(t.l)}</span><input type="checkbox" id="g-${t.k}" ${p[t.k]?'checked':''}><span class="sw"></span></label>`).join('')}</div><p class="formula">${esc(d.formula)}</p>`;
+ d.ctrls.forEach(c=>{const el=$('#c-'+c.k);const upd=()=>{p[c.k]=+el.value;el.style.setProperty('--p',(100*(el.value-c.min)/(c.max-c.min))+'%');$('#o-'+c.k).textContent=c.k==='vis'?'chậm hơn thực '+Math.round(100/p.vis)+' lần':fmt(p[c.k],c.d)+' '+c.u};el.addEventListener('input',upd);upd()});
+ d.tg.forEach(t=>$('#g-'+t.k).addEventListener('change',e=>{p[t.k]=e.target.checked}));
+ $('#qs').innerHTML=QS[cur].map(q=>`<li>${esc(q[0])}<details><summary>Gợi ý</summary>${esc(q[1])}</details></li>`).join('');
+ $('#chT').textContent=cur==='dc'?'Mô-men lực từ theo góc quay (mN·m)':'Chu trình trên đồ thị p–V';
+ $('#chN').textContent=cur==='dc'?'Bộ góp đổi chiều dòng điện sau mỗi nửa vòng nên mô-men luôn cùng dấu và khung quay liên tục.':'Trục ngang: thể tích khí (cm³), trục đứng: áp suất (kPa). Chấm trắng là trạng thái khí lúc này.';
+ document.querySelectorAll('#pick .pk').forEach(b=>b.classList.toggle('on',b.dataset.sim===cur));
+}
+document.querySelectorAll('#pick .pk').forEach(b=>b.addEventListener('click',()=>{cur=b.dataset.sim;renderCtrl();if(V)V.setSim(cur);updatePanels()}));
+
+/* ---------- 3D engine wiring ---------- */
+const cv3=$('#cv3'),cv2=$('#cv2'),c2=cv2.getContext('2d'),vp=$('#vp');
+if(HAS3D){
+ const r=makeRenderer(cv3),env=envTex(r),M=mats();
+ const sims={dc:buildDC(M),st:buildStirling(M)},scenes={};
+ for(const k in sims){scenes[k]=stage(r,env);scenes[k].add(sims[k].G)}
+ const cam=new THREE.PerspectiveCamera(36,1,.1,200),ctl=new THREE.OrbitControls(cam,cv3);
+ Object.assign(ctl,{enableDamping:true,dampingFactor:.08,minDistance:5,maxDistance:24,maxPolarAngle:Math.PI*.47,autoRotateSpeed:1.2});
+ const reset=()=>{const s=sims[cur];cam.position.set(...s.cam);ctl.target.set(...s.tgt);ctl.update()};
+ V={r,cam,ctl,sims,scenes,reset,setSim(){reset()}};reset();
+ new ResizeObserver(()=>{const w=vp.clientWidth,h=vp.clientHeight;r.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}).observe(vp);
+}else{view='2d';$('#v3').disabled=true;$('#v3').title='Trình duyệt chưa hỗ trợ 3D';}
+function setView(v){view=v;$('#v3').classList.toggle('on',v==='3d');$('#v2').classList.toggle('on',v==='2d');cv3.hidden=v!=='3d';cv2.hidden=v!=='2d';$('#bRot').hidden=$('#bReset').hidden=v!=='3d'}
+$('#v3').onclick=()=>HAS3D&&setView('3d');$('#v2').onclick=()=>setView('2d');
+$('#bRot').onclick=e=>{autoRot=!autoRot;e.currentTarget.classList.toggle('red',autoRot);e.currentTarget.classList.toggle('ghost',!autoRot)};
+$('#bReset').onclick=()=>V&&V.reset();
+$('#bFull').onclick=()=>{try{document.fullscreenElement?document.exitFullscreen():vp.requestFullscreen().catch(()=>{})}catch(e){}};
+setView(view);
+
+/* ---------- hero ---------- */
+const heroCv=$('#heroCv'),HS={Th:548,w:95,phi:0},HP2={flame:true,load:true,P:40,Tc:300,vis:7};let H=null;
+if(HAS3D){
+ const r=makeRenderer(heroCv),env=envTex(r),M=mats(),st=buildStirling(M),sc=stage(r,env);sc.add(st.G);
+ const cam=new THREE.PerspectiveCamera(34,1,.1,200);cam.position.set(7.2,5.6,11);
+ const ctl=new THREE.OrbitControls(cam,heroCv);Object.assign(ctl,{enableDamping:true,enableZoom:false,enablePan:false,maxPolarAngle:Math.PI*.46,minPolarAngle:Math.PI*.2,autoRotate:!RM,autoRotateSpeed:.5});ctl.target.set(-.4,2.6,0);ctl.update();
+ if(matchMedia('(pointer:coarse)').matches)ctl.enableRotate=false;
+ H={r,cam,ctl,sc,st,vis:true};
+ const box=heroCv.parentElement;
+ new ResizeObserver(()=>{const w=box.clientWidth,h=box.clientHeight;r.setSize(w,h,false);cam.aspect=w/h;const off=0;off?cam.setViewOffset(w,h,-off,0,w,h):cam.clearViewOffset();cam.updateProjectionMatrix()}).observe(box);
+ new IntersectionObserver(e=>{H.vis=e[0].isIntersecting}).observe(box);
+}
+const hctx=HAS3D?null:heroCv.getContext('2d');
+
+/* ---------- main loop ---------- */
+let last=performance.now(),acc=0;
+function loop(now){
+ const dt=Math.min(.05,(now-last)/1000);last=now;const t=now/1000;
+ const pane1=!$('#p-mo-phong').hidden&&!$('#legacy').hidden;
+ if(pane1){
+  if(cur==='dc')stepDC(P.dc,S.dc,dt);else stepST(P.st,S.st,dt);
+  if(view==='3d'&&V){V.sims[cur].update(P[cur],S[cur],t);V.ctl.autoRotate=autoRot;V.ctl.update();V.r.render(V.scenes[cur],V.cam)}
+  else{const[w,h]=fitCanvas(cv2);c2.setTransform(1,0,0,1,0,0);const d=Math.min(devicePixelRatio||1,2);c2.scale(d,d);cur==='dc'?draw2DDC(c2,w/d,h/d,P.dc,S.dc):draw2DST(c2,w/d,h/d,P.st,S.st,t,true)}
+  drawChart();acc+=dt;if(acc>.15){acc=0;updatePanels()}
+ }
+ stepST(HP2,HS,dt);
+ if(H&&H.vis){H.st.update(HP2,HS,t);H.ctl.update();H.r.render(H.sc,H.cam)}
+ else if(hctx){const[w,h]=fitCanvas(heroCv);hctx.setTransform(1,0,0,1,0,0);const d=Math.min(devicePixelRatio||1,2);hctx.scale(d,d);const sh=0;hctx.fillStyle='#4f6a90';hctx.fillRect(0,0,w/d,h/d);hctx.translate(sh,0);draw2DST(hctx,w/d-sh,h/d,HP2,HS,t,false)}
+ requestAnimationFrame(loop);
+}
+renderCtrl();updatePanels();requestAnimationFrame(loop);
+$('#bBig').onclick=e=>{const on=document.documentElement.classList.toggle('big');e.currentTarget.setAttribute('aria-pressed',on)};
+
+/* ---------- mô phỏng mẫu A, B ---------- */
+const MSIM={};let mCur='';
+function loadM(m){m=m||mCur||'dc';if(m===mCur)return;mCur=m;const leg=m==='dc'||m==='st',f=$('#mframe');$('#legacy').hidden=!leg;$('.simbox').hidden=leg;$('#mNote').hidden=leg;
+ document.querySelectorAll('.pkm').forEach(b=>b.classList.toggle('on',b.dataset.m===m));
+ if(leg){f.removeAttribute('srcdoc');f.src='about:blank';const ob=document.querySelector('#pick .pk[data-sim="'+m+'"]');if(ob)ob.click()}else{f.style.height='';f.srcdoc=MSIM[m]}}
+document.querySelectorAll('.pkm').forEach(b=>b.addEventListener('click',()=>loadM(b.dataset.m)));
+addEventListener('message',e=>{const f=$('#mframe');if(f&&e.source===f.contentWindow&&e.data&&e.data.pbeH)f.style.height=Math.max(560,Math.min(3200,e.data.pbeH))+'px'});
+/* ---------- tabs ---------- */
+const TABS=['trang-chu','mo-phong','xuong-sang-tao','trien-lam'];
+function showTab(id,scroll){if(!TABS.includes(id))id='trang-chu';{const tb=$('#t-'+id),nv=tb&&tb.parentElement;if(nv&&nv.scrollWidth>nv.clientWidth)nv.scrollTo({left:tb.offsetLeft-nv.clientWidth/2+tb.offsetWidth/2,behavior:'smooth'})}if(id==='mo-phong')loadM();$('main').hidden=id==='trang-chu';TABS.forEach(k=>{$('#p-'+k).hidden=k!==id;const b=$('#t-'+k);b.classList.toggle('on',k===id);b.setAttribute('aria-selected',k===id)});if(location.hash!=='#'+id)history.replaceState(null,'','#'+id);if(scroll)scrollTo({top:0,behavior:'auto'})}
+document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab,true)));
+document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.go,true)));
+addEventListener('hashchange',()=>showTab(location.hash.slice(1)));
+showTab(location.hash.slice(1)||'trang-chu');
+
+/* ---------- studio ---------- */
+const TOPICS=['Vật lí 10','Vật lí 11','Vật lí 12','Chủ đề khác'];
+const GMAP={'Động học và chuyển động':'Vật lí 10','Hiệu suất và bảo toàn năng lượng':'Vật lí 10','Dao động và sóng':'Vật lí 11','Điện trường và dòng điện':'Vật lí 11','Động cơ điện':'Vật lí 12','Động cơ nhiệt':'Vật lí 12','Máy phát điện':'Vật lí 12','Từ trường và lực từ':'Vật lí 12','Khí lí tưởng':'Vật lí 12'};
+const gradeOf=i=>{const m=String((i.ex?i.group:i.topic)||'').match(/Vật lí 1[0-2]/);return m?m[0]:(GMAP[i.topic]||'Chủ đề khác')};
+$('#fTopic').innerHTML=TOPICS.map(t=>`<option>${esc(t)}</option>`).join('');
+$('#gT').innerHTML='<option value="">Tất cả khối lớp</option>'+TOPICS.map(t=>`<option>${esc(t)}</option>`).join('');
+const IDEAS=[['Chuyển động ném xiên','Vật lí 10','Góc ném bao nhiêu thì tầm xa lớn nhất?','Bài 12. Chuyển động ném'],
+ ['Đồ thị độ dịch chuyển – thời gian','Vật lí 10','Độ dốc của đồ thị cho biết điều gì về vận tốc?','Bài 7. Đồ thị độ dịch chuyển – thời gian'],
+ ['Độ dịch chuyển và quãng đường','Vật lí 10','Khi nào độ dịch chuyển khác quãng đường đi được?','Bài 4. Độ dịch chuyển và quãng đường đi được'],
+ ['Con lắc đơn dao động điều hòa','Vật lí 11','Chu kì con lắc đơn phụ thuộc vào chiều dài dây và biên độ thế nào?','Bài 1–3. Dao động điều hòa'],
+ ['Dao động tắt dần và cộng hưởng','Vật lí 11','Khi nào biên độ dao động cưỡng bức lớn nhất?','Bài 6. Dao động tắt dần. Dao động cưỡng bức. Cộng hưởng'],
+ ['Sóng ngang và sóng dọc','Vật lí 11','Các phần tử môi trường dao động theo phương nào so với phương truyền sóng?','Bài 9. Sóng ngang. Sóng dọc'],
+ ['Sóng dừng trên dây đàn','Vật lí 11','Muốn có thêm một bụng sóng thì phải đổi tần số thế nào?','Bài 13. Sóng dừng'],
+ ['Định luật Boyle','Vật lí 12','Áp suất thay đổi thế nào khi nén khí ở nhiệt độ không đổi?','Bài 9. Định luật Boyle: pV = hằng số'],
+ ['Định luật Charles','Vật lí 12','Thể tích khí thay đổi thế nào khi đun nóng ở áp suất không đổi?','Bài 10. Định luật Charles: V/T = hằng số'],
+ ['Sự chuyển thể của chất','Vật lí 12','Khoảng cách và chuyển động của phân tử thay đổi ra sao khi chất nóng chảy, hóa hơi?','Bài 1. Cấu trúc của chất. Sự chuyển thể'],
+ ['Máy phát điện xoay chiều mini','Vật lí 12','Suất điện động cảm ứng thay đổi thế nào khi quay khung dây nhanh hơn?','Bài 17. Máy phát điện xoay chiều']];
+$('#ideas').innerHTML=IDEAS.map((d,i)=>`<button type="button" class="idea" data-i="${i}">${esc(d[0])}</button>`).join('');
+const F={title:$('#fTitle'),group:$('#fGroup'),cls:$('#fCls'),topic:$('#fTopic'),q:$('#fQ'),sgk:$('#fSgk'),code:$('#fCode'),link:$('#fLink')};
+document.querySelectorAll('.idea').forEach(b=>b.addEventListener('click',()=>{const d=IDEAS[+b.dataset.i];F.title.value=d[0];F.topic.value=d[1];F.q.value=d[2];F.sgk.value=d[3];onForm();F.title.scrollIntoView({behavior:RM?'auto':'smooth',block:'center'})}));
+const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const msg=(t,c)=>{const m=$('#fMsg');m.textContent=t;m.className='msg'+(c?' '+c:'')};
+function prompt(){return `Em là học sinh lớp ${F.cls.value||(TOPICS.includes(F.topic.value)&&F.topic.value!=='Chủ đề khác'?F.topic.value.replace('Vật lí ',''):'THPT')}. Hãy viết MỘT tệp HTML duy nhất (CSS và JavaScript nằm trong cùng tệp) để mô phỏng: ${F.title.value||'[tên mô phỏng]'}.
+Câu hỏi nghiên cứu: ${F.q.value||'[câu hỏi của nhóm]'}
+Yêu cầu:
+- Có hình vẽ động, màu sắc rõ ràng, phong cách 3D hoặc 2D đẹp, chú thích bằng tiếng Việt.
+- Có thanh trượt để thay đổi các đại lượng và hiển thị số liệu, công thức tương ứng.
+- Đúng kiến thức SGK Vật lí (Kết nối tri thức với cuộc sống): ${F.sgk.value||'[công thức, định luật]'}.
+- Nếu cần thư viện thì chỉ tải từ cdnjs.cloudflare.com; không dùng ảnh từ Internet.
+- Chỉ trả về mã HTML hoàn chỉnh.`}
+let saveT=0;
+function onForm(){$('#fPrompt').value=prompt();clearTimeout(saveT);saveT=setTimeout(()=>LS.set('xnl-draft',Object.fromEntries(Object.entries(F).map(([k,e])=>[k,e.value]))),400)}
+Object.values(F).forEach(e=>e.addEventListener('input',onForm));
+let SRC='file';
+function setSrc(m){SRC=m;document.querySelectorAll('.seg2 button').forEach(b=>b.classList.toggle('on',b.dataset.src===m));document.querySelectorAll('.pn').forEach(p=>p.hidden=p.dataset.pane!==m)}
+document.querySelectorAll('.seg2 button').forEach(b=>b.addEventListener('click',()=>setSrc(b.dataset.src)));
+function fileNote(t,ok){$('#fName').textContent=t;$('.drop').classList.toggle('ok',!!ok)}
+const curCode=()=>SRC==='link'?'':F.code.value.trim(),curLink=()=>SRC==='link'?F.link.value.trim():'';
+{const d=LS.get('xnl-draft',null);if(d)for(const k in F)if(typeof d[k]==='string')F[k].value=d[k];
+ if(F.code.value.trim())fileNote('Đã có mã mô phỏng từ lần làm trước (xem ở mục “Dán mã”).',1);else if(F.link.value.trim())setSrc('link')}
+onForm();
+const copy=async(txt,ok)=>{try{await navigator.clipboard.writeText(txt);msg(ok,'ok')}catch(e){msg('Trình duyệt chặn sao chép, hãy chọn nội dung và nhấn Ctrl+C.','err')}};
+$('#bCopyP').onclick=()=>copy($('#fPrompt').value,'Đã sao chép câu lệnh, hãy dán vào AI.');
+$('#bCopyS').onclick=()=>copy($('#subCode').value,'Đã sao chép mã nộp bài.');
+$('#fFile').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;if(f.size>180000){msg('Tệp lớn hơn 180 KB, hãy rút gọn mã.','err');return}f.text().then(t=>{F.code.value=t;fileNote('✓ '+f.name+' · '+Math.max(1,Math.round(f.size/1024))+' KB đã nạp',1);onForm();runPreview()})});
+function frameOf(code){const i=document.createElement('iframe');i.setAttribute('sandbox','allow-scripts');i.title='Mô phỏng';i.srcdoc=code;return i}
+function linkBox(url){const d=document.createElement('div');d.className='mlink';d.innerHTML='<div><p style="margin:0 0 14px;color:var(--mut)">Mô phỏng này được chia sẻ bằng liên kết ngoài.</p></div>';const a=document.createElement('a');a.className='btn red';a.href=url;a.target='_blank';a.rel='noopener';a.textContent='Mở mô phỏng';d.firstChild.appendChild(a);return d}
+const okUrl=u=>/^https:\/\/[^\s"'<>]+$/i.test(u||'');
+function runPreview(){const fr=$('#frame'),c=curCode(),u=curLink();fr.innerHTML='';
+ if(c){fr.appendChild(frameOf(c));$('#pvS').textContent='Đang chạy mã của nhóm';}
+ else if(okUrl(u)){fr.appendChild(linkBox(u));$('#pvS').textContent='Liên kết ngoài'}
+ else{fr.innerHTML='<div class="empty"><div><b>Chưa có mô phỏng</b>Chọn tệp .html, dán link hoặc dán mã rồi nhấn “Chạy thử”.</div></div>';$('#pvS').textContent=''}
+ $('#pvT').textContent=F.title.value||'Khung chạy thử'}
+$('#bRun').onclick=runPreview;
+$('#bClear').onclick=()=>{Object.values(F).forEach(e=>{if(e.tagName!=='SELECT')e.value=''});onForm();$('#fFile').value='';setSrc('file');fileNote('Chưa chọn tệp. Tệp do AI tạo thường có đuôi .html',0);runPreview();$('#subBox').hidden=true;msg('')};
+
+/* example shipped with the page (not stored data) */
+const EX_CODE=`<!DOCTYPE html><html><head><meta charset="utf-8"><style>body{margin:0;font:15px system-ui;background:#2b3645;color:#eef3f8;display:grid;place-items:center;min-height:100vh}.b{padding:18px;border-radius:16px;background:#1d2631;width:min(420px,94vw)}canvas{width:100%;background:#56667a;border-radius:12px}label{display:flex;justify-content:space-between;margin-top:10px}input{width:100%;accent-color:#e1313b}</style></head><body><div class="b"><canvas id="c" width="400" height="230"></canvas><label>Cường độ I <b id="iv"></b></label><input id="i" type="range" min="-5" max="5" step="0.5" value="2"><label>Cảm ứng từ B <b id="bv"></b></label><input id="b" type="range" min="0" max="1" step="0.05" value="0.4"><p>F = B·I·L = <b id="f"></b> (L = 0,2 m)</p></div><script>const c=document.getElementById('c'),x=c.getContext('2d');function d(){const I=+i.value,B=+b.value,F=B*I*0.2;iv.textContent=I+' A';bv.textContent=B.toFixed(2)+' T';f.textContent=F.toFixed(2)+' N';x.clearRect(0,0,400,230);x.fillStyle='#8fd3ff';for(let X=20;X<400;X+=40)for(let Y=20;Y<230;Y+=40){x.font='16px system-ui';x.fillText('×',X,Y)}x.fillStyle='#d27a3a';x.fillRect(30,108,340,14);x.fillStyle='#ffd04a';x.font='bold 15px system-ui';x.fillText(I>=0?'I →':'← I',I>=0?300:60,100);const L=Math.abs(F)*160,dir=F>=0?-1:1;if(L>1){x.strokeStyle=x.fillStyle='#3ed39a';x.lineWidth=6;x.beginPath();x.moveTo(200,115);x.lineTo(200,115+dir*L);x.stroke();x.beginPath();x.moveTo(190,115+dir*(L-12));x.lineTo(200,115+dir*(L+6));x.lineTo(210,115+dir*(L-12));x.fill();x.fillText('F',214,115+dir*L/2)}}i.oninput=b.oninput=d;d();<\/script></body></html>`;
+const EXAMPLE={id:'ex1',title:'Lực từ tác dụng lên dây dẫn',group:'Vật lí 12',cls:'',topic:'Từ trường và lực từ',q:'Chiều và độ lớn lực từ thay đổi thế nào khi đổi I và B? (× là từ trường hướng vào trong)',sgk:'F = B·I·L·sinα',code:EX_CODE,link:'',ts:0,ex:true};
+
+const EXS10=[];
+const EXS=[];
+let FILEHID=[];
+let TEACH=(()=>{try{return sessionStorage.getItem('pbe-teach')==='1'}catch(e){return false}})();
+let db=null,usr=null,uid=null,canW=null,isOwner=false,shared=[],mine=[],local=LS.get('xnl-local',[]),hid=LS.get('xnl-hidden',[]);
+const STANDALONE=!(window.claude&&typeof window.claude.use==='function');
+function setStore(k){const el=$('#store'),txt={init:'Đang kết nối kho chung…',shared:'Kho chung của lớp · đăng trực tiếp',file:'Phòng triển lãm của lớp · bài mới lưu trên máy này cho đến khi thầy/cô cập nhật',read:'Kho chung của lớp · bài mới lưu trên máy này và gửi mã cho giáo viên',slow:'Chưa kết nối được kho chung, đang thử lại…',local:'Chỉ lưu trên máy này',err:'Mất kết nối kho chung, bài mới lưu trên máy này'}[k];el.className='store'+(k==='shared'||k==='read'||k==='file'?' ok':k==='err'||k==='local'?' bad':'');el.lastElementChild.textContent=txt}
+const canPost=()=>!!(db&&uid&&canW!==false);
+function clean(o,doc){const s=(v,n)=>String(v??'').slice(0,n);return{id:s(o.id,40),title:s(o.title,90),group:s(o.group,60),cls:s(o.cls,20),topic:s(o.topic,60),q:s(o.q,400),sgk:s(o.sgk,160),code:s(o.code,180000),link:okUrl(o.link)?s(o.link,400):'',ts:+o.ts||0,_doc:doc}}
+function allItems(){const ids=new Set(shared.map(i=>i.id));return[...shared.filter(i=>!hid.includes(i.id)),...local.filter(i=>!ids.has(i.id)).map(i=>Object.assign({},i,{_local:true}))].sort((a,b)=>(b.ts||0)-(a.ts||0)).concat([...EXS10,...EXS,EXAMPLE].sort((p,q)=>gradeOf(p).localeCompare(gradeOf(q)))).filter(i=>!(i.ex&&(hid.includes(i.id)||FILEHID.includes(i.id))))}
+function renderGallery(){
+ const q=$('#gQ').value.trim().toLowerCase(),tp=$('#gT').value;
+ const items=allItems().filter(i=>(!tp||gradeOf(i)===tp)&&(!q||(i.title+' '+i.group+' '+i.q+' '+i.cls).toLowerCase().includes(q)));
+ window.__items=items;
+ $('#gal').innerHTML=items.length?items.map((i,n)=>{const del=(i.ex&&TEACH)||!i.ex&&(i._local||(i._doc==='file'&&TEACH)||(i._doc&&i._doc!=='file'&&(i._doc===uid||isOwner)));
+  return`<article class="gc"><div class="tags"><span class="tag">${esc(gradeOf(i))}</span>${i._local?'<span class="tag l">Trên máy này</span>':''}</div><h4>${esc(i.title)}</h4><span class="by">${esc(i.ex?(i.topic||''):i.group)}${i.cls?' · '+esc(i.cls):''}${i.ts?' · '+esc(new Date(i.ts).toLocaleDateString('vi-VN')):''}</span><p>${esc(i.q)}</p><div class="acts"><button class="btn red sm" data-open="${n}">Chạy</button>${i.code?`<button class="btn ghost sm" data-remix="${n}">Phối lại</button>`:''}${del?`<button class="btn ghost sm" data-del="${n}">Xóa</button>`:''}</div></article>`}).join(''):'<div class="gEmpty">Chưa có mô phỏng nào khớp. Hãy là nhóm đầu tiên đăng bài!</div>';
+}
+$('#gQ').addEventListener('input',renderGallery);$('#gT').addEventListener('change',renderGallery);
+$('#gal').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const it=window.__items[+(b.dataset.open??b.dataset.remix??b.dataset.del)];if(!it)return;
+ if(b.dataset.open!==undefined)openModal(it);
+ else if(b.dataset.remix!==undefined){F.title.value=it.title+' (phối lại)';F.topic.value=gradeOf(it);F.q.value=it.q;F.sgk.value=it.sgk;F.code.value=it.code;F.link.value='';F.group.value='';setSrc('code');fileNote('Đã nạp mã của bài mẫu (xem ở mục “Dán mã”).',1);onForm();runPreview();showTab('xuong-sang-tao');msg('Đã nạp mã của “'+it.title+'”. Hãy ghi tên nhóm em và phát triển tiếp.','ok');$('#fm').scrollIntoView({behavior:'auto'})}
+ else{const host=$('#modal');b.disabled=true;try{await removeItem(it)}catch(er){msg('Không xóa được: '+(er&&er.message||'lỗi'),'err')}b.disabled=false}});
+async function removeItem(it){
+ if(it._local){local=local.filter(x=>x.id!==it.id);LS.set('xnl-local',local);renderGallery();return}
+ if(it.ex||it._doc==='file'){hid=[...hid,it.id];LS.set('xnl-hidden',hid);renderGallery();return}
+ const ref=db.doc('gallery/'+it._doc),cur=await ref.get(),arr=((cur.exists&&cur.data().items)||[]).filter(x=>x&&x.id!==it.id);
+ if(arr.length)await ref.set({items:arr});else await ref.delete();
+}
+function openModal(it){$('#mT').textContent=it.title;$('#mD').textContent=[it.group,it.cls,it.sgk&&('SGK: '+it.sgk)].filter(Boolean).join(' · ');const mb=$('#mB');mb.innerHTML='';
+ if(it.code)mb.appendChild(frameOf(it.code));else if(it.link)mb.appendChild(linkBox(it.link));$('#modal').hidden=false;$('#mClose').focus()}
+const closeM=()=>{$('#modal').hidden=true;$('#mB').innerHTML=''};
+$('#mClose').onclick=closeM;$('#modal').addEventListener('click',e=>{if(e.target.id==='modal')closeM()});addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#modal').hidden)closeM()});
+const encode=o=>'XNL1:'+btoa(unescape(encodeURIComponent(JSON.stringify(o))));
+const decode=s=>{const m=String(s).trim().match(/^XNL1:([A-Za-z0-9+/=\s]+)$/);if(!m)throw new Error('Mã không đúng định dạng');return JSON.parse(decodeURIComponent(escape(atob(m[1].replace(/\s/g,'')))))};
+function saveLocal(item){local=[item,...local.filter(x=>x.id!==item.id)].slice(0,40);LS.set('xnl-local',local);if(!STANDALONE){$('#subCode').value=encode(item);$('#subBox').hidden=false}renderGallery()}
+$('#fm').addEventListener('submit',async e=>{e.preventDefault();
+ const code=curCode(),link=curLink();
+ if(!F.title.value.trim()||!F.group.value.trim()){msg('Hãy điền tên mô phỏng và tên nhóm.','err');(F.title.value.trim()?F.group:F.title).focus();return}
+ if(!code&&!okUrl(link)){msg(SRC==='link'?'Hãy dán một link bắt đầu bằng https://':SRC==='file'?'Hãy chọn tệp .html của mô phỏng.':'Hãy dán mã HTML của mô phỏng.','err');return}
+ if(code.length>180000){msg('Mã dài quá 180 KB, hãy rút gọn.','err');return}
+ const item=clean({id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),title:F.title.value.trim(),group:F.group.value.trim(),cls:F.cls.value.trim(),topic:F.topic.value,q:F.q.value.trim(),sgk:F.sgk.value.trim(),code,link,ts:Date.now()});delete item._doc;
+ const btn=$('#bPost');btn.disabled=true;msg('Đang đăng…');
+ try{
+  if(canPost()){const ref=db.doc('gallery/'+uid),cur=await ref.get(),arr=((cur.exists&&cur.data().items)||[]).filter(x=>x&&x.id);const next=[item,...arr];
+   if(JSON.stringify(next).length>250000){msg('Kho của tài khoản này đã gần đầy (250 KB). Hãy xóa bớt bài cũ rồi đăng lại.','err');btn.disabled=false;return}
+   await ref.set({items:next});$('#subBox').hidden=true;msg('Đã đăng lên phòng triển lãm!','ok');
+  }else{saveLocal(item);msg(STANDALONE?('Đã lưu và hiển thị bài trên máy này.'+(okUrl(SUBMIT_URL)?' Bấm “Nộp bài cho thầy/cô” để gửi link hoặc tệp .html kèm tên nhóm.':' Hãy gửi link hoặc tệp .html cho thầy/cô.')):'Đã lưu bài trên máy này. Gửi mã nộp bên dưới cho giáo viên.','ok')}
+ }catch(er){if(er&&er.code==='invalid_argument')canW=false;if(er&&er.code==='quota_exceeded'){msg('Kho chung đã đầy, hãy báo giáo viên.','err')}else{saveLocal(item);msg('Chưa ghi được vào kho chung nên bài được lưu trên máy này. Gửi mã nộp cho giáo viên.','err')}setStore(db?'read':'local')}
+ btn.disabled=false;
+});
+$('#bImp').onclick=async()=>{const m=$('#impMsg');try{const it=clean(decode($('#impCode').value));delete it._doc;if(!it.title||(!it.code&&!it.link))throw new Error('Bài nộp thiếu nội dung');if(!it.id)it.id=Date.now().toString(36);await db.doc('gallery/imp-'+it.id.replace(/[^A-Za-z0-9_-]/g,'')).set({items:[it]});m.textContent='Đã thêm “'+it.title+'”.';m.className='msg ok';$('#impCode').value=''}catch(er){m.textContent=(er&&er.message)||'Không đọc được mã';m.className='msg err'}};
+$('#bRestore').onclick=()=>{hid=[];FILEHID=[];LS.set('xnl-hidden',hid);renderGallery();$('#expMsg').textContent='Đã hiện lại tất cả. Tải tệp triển lãm và đưa lên GitHub để áp dụng cho cả lớp.';$('#expMsg').className='msg ok'};
+if(okUrl(SUBMIT_URL)){$('#bSubmit').href=SUBMIT_URL;$('#bSubmit').hidden=false}
+$('#bExport').onclick=()=>{const seen=new Set(),items=[];for(const i of[...local,...shared.filter(i=>!hid.includes(i.id))]){if(seen.has(i.id))continue;seen.add(i.id);const o=Object.assign({},i);delete o._doc;delete o._local;items.push(o)}
+ try{const b=new Blob([JSON.stringify({items,hidden:[...new Set([...FILEHID,...hid])].filter(id=>/^ex/.test(id))},null,1)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='gallery.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);$('#expMsg').textContent='Đã tạo gallery.json với '+items.length+' bài.';$('#expMsg').className='msg ok'}catch(e){$('#expMsg').textContent='Trình duyệt không cho tải tệp.';$('#expMsg').className='msg err'}};
+const cyrb=(str,seed=7)=>{let h1=0xdeadbeef^seed,h2=0x41c6ce57^seed;for(let i=0,ch;i<str.length;i++){ch=str.charCodeAt(i);h1=Math.imul(h1^ch,2654435761);h2=Math.imul(h2^ch,1597334677)}h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);return(4294967296*(2097151&h2)+(h1>>>0)).toString(36)};
+const TKEY=null;
+function setTeach(on){TEACH=on;try{on?sessionStorage.setItem('pbe-teach','1'):sessionStorage.removeItem('pbe-teach')}catch(e){}
+ const b=$('#bTeach');b.classList.toggle('on',on);b.innerHTML=on?'🔓<span> Thoát GV</span>':'🔒<span> Giáo viên</span>';b.title=on?'Thoát chế độ giáo viên':'Chế độ giáo viên';
+ if(STANDALONE)$('#staBox').hidden=!on;renderGallery()}
+const lgClose=()=>{$('#loginM').hidden=true;$('#lgE').textContent='';$('#lgP').value=''};
+$('#bTeach').onclick=()=>{if(TEACH){setTeach(false);return}$('#loginM').hidden=false;$('#lgU').focus()};
+$('#lgC').onclick=lgClose;$('#loginM').addEventListener('click',e=>{if(e.target.id==='loginM')lgClose()});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#loginM').hidden)lgClose()});
+$('#lgF').addEventListener('submit',e=>{e.preventDefault();if(cyrb($('#lgU').value.trim().toLowerCase()+':'+$('#lgP').value)===TKEY){lgClose();setTeach(true);showTab('trien-lam',true)}else{$('#lgE').textContent='Sai tên đăng nhập hoặc mật khẩu.';$('#lgP').value='';$('#lgP').focus()}});
+setTeach(TEACH);
+renderGallery();
+(async()=>{
+ try{
+  if(STANDALONE){$('#staBox').hidden=!TEACH;try{const r=await fetch('gallery.json',{cache:'no-store'});if(!r.ok)throw 0;const j=await r.json();FILEHID=Array.isArray(j.hidden)?j.hidden.map(String):[];shared=(Array.isArray(j.items)?j.items:[]).filter(o=>o&&typeof o==='object').map(o=>clean(o,'file'));setStore('file')}catch(e){setStore('local')}renderGallery();return}
+  [db,usr]=await Promise.all([claude.use('db'),claude.use('user')]);
+  if(usr){isOwner=(await usr.isOwner())??false;canW=await usr.can('data.write');try{uid=await usr.id()}catch(e){uid=null}}
+  if(!db){setStore('local');return}
+  if(isOwner)$('#impBox').hidden=false;
+  let tm=setTimeout(()=>setStore('slow'),10000);
+  db.collection('gallery').onSnapshot(s=>{if(!s.metadata.fromCache)clearTimeout(tm);shared=[];
+   s.docs.forEach(d=>{const it=(d.data()||{}).items;if(Array.isArray(it))it.forEach(o=>{if(o&&typeof o==='object')shared.push(clean(o,d.id))})});
+   setStore(canPost()?'shared':'read');renderGallery()},er=>{clearTimeout(tm);setStore('err')});
+ }catch(e){setStore('local')}
+})();
+}
+</script>
+<script>(()=>{let n=0;const want='st';const t=setInterval(()=>{const b=document.querySelector('.pkm[data-m="'+want+'"]'),o=document.querySelector('#pick .pk[data-sim="'+want+'"]');if(b&&!b.classList.contains('on'))b.click();if(o&&!o.classList.contains('on'))o.click();if(++n>40)clearInterval(t)},100)})()</script></body>
+</html>

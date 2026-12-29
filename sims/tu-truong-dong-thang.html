@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Từ trường dòng điện thẳng</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: phòng thí nghiệm vật lí ban đêm — rõ ràng, chính xác, dành cho lớp học
+   IDEA: bàn thí nghiệm: dây đồng thẳng đứng, đường sức phát sáng, bàn tay phải nắm quanh dây
+   PICTURE: khung mô phỏng lớn (3D / từ trên xuống / nhìn ngang) và thẻ bài tập ngay bên dưới
+   COLOUR and TYPE: nền mực xanh tối; cam = dòng điện I, cyan = từ trường B, vàng = điểm M; Be Vietnam Pro
+   LAYOUT: tiêu đề + tab; cột trái mô phỏng + bài tập, cột phải bảng điều khiển; thẻ kiến thức cuối trang */
+:root{color-scheme:dark;--bg:#0c1522;--panel:#131f30;--line:#22344c;--ink:#e9eef8;--mute:#93a3bb;--I:#ff9a3c;--B:#4fd8ff;--M:#ffd84a;--ok:#5fe0a0;--bad:#ff7a8a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Be Vietnam Pro",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(16px,2.6vw,32px) max(3vw,14px)}
+header.band{padding-bottom:10px;display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:14px}
+h1{font-size:clamp(26px,3.4vw,40px);line-height:1.08;margin:0;text-wrap:balance;font-weight:700}
+.kick{color:var(--mute);font-size:14px;margin:0 0 4px}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;background:var(--panel);border:1px solid var(--line);padding:5px;border-radius:14px}
+.tab{font:inherit;font-size:15px;color:var(--mute);background:none;border:0;border-radius:10px;padding:9px 14px;min-height:44px;cursor:pointer}
+.tab[aria-selected=true]{background:#1f3350;color:var(--ink);font-weight:600}
+.tab:disabled{cursor:not-allowed;opacity:.6}
+.soon{font-size:12px;border:1px solid var(--line);border-radius:99px;padding:1px 7px;margin-left:6px}
+.lab{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;padding-top:6px;align-items:start}
+.left{display:flex;flex-direction:column;gap:14px}
+.fig{position:relative;height:clamp(440px,72vh,760px);border-radius:18px;overflow:hidden;border:1px solid var(--line);background:radial-gradient(120% 90% at 50% 30%,#13253b,#0a121d)}
+.fig>canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.lbl{position:absolute;left:0;top:0;pointer-events:none;white-space:nowrap;font-size:14px;font-weight:600;padding:5px 10px;border-radius:9px;background:rgba(9,16,27,.88);border:1px solid;transform:translate(-50%,-50%);display:none}
+.lI{color:var(--I);border-color:var(--I)}.lB{color:var(--B);border-color:var(--B)}.lM{color:var(--M);border-color:var(--M)}
+.lbl.big{font-size:16px;padding:6px 12px}
+.sym{position:absolute;left:0;top:0;transform:translate(-50%,-50%);width:58px;height:58px;border-radius:50%;border:3px solid var(--I);background:rgba(9,16,27,.92);display:none;place-items:center;color:var(--I);font-size:34px;font-weight:700;line-height:1;pointer-events:none}
+.hud{position:absolute;left:12px;right:12px;bottom:12px;display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:flex-end;pointer-events:none}
+.hud>*{pointer-events:auto}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:13px;color:var(--mute);background:rgba(9,16,27,.78);padding:7px 12px;border-radius:10px}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.cap{position:absolute;top:12px;left:12px;right:12px;font-size:14px;background:rgba(9,16,27,.84);padding:8px 12px;border-radius:10px;display:none;text-wrap:balance}
+.iconbtn{font:inherit;font-size:14px;color:var(--ink);background:rgba(19,31,48,.94);border:1px solid var(--line);border-radius:10px;min-height:44px;padding:0 14px;cursor:pointer}
+.side{display:flex;flex-direction:column;gap:12px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.card h2{font-size:15px;margin:0 0 10px;color:var(--mute);font-weight:600}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:40px}
+.val{font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap}
+input[type=range]{width:100%;height:40px;accent-color:var(--I);cursor:pointer}
+input[type=range]:disabled{opacity:.35;cursor:not-allowed}
+#r{accent-color:var(--M)}#py{accent-color:var(--B)}
+.btn{font:inherit;font-size:15px;font-weight:600;width:100%;min-height:46px;border-radius:12px;border:1px solid var(--I);background:rgba(255,154,60,.12);color:var(--I);cursor:pointer}
+.sw{font:inherit;font-size:15px;color:var(--ink);display:flex;width:100%;align-items:center;justify-content:space-between;gap:10px;min-height:46px;background:none;border:0;padding:0;cursor:pointer;text-align:left}
+.track{flex:none;width:46px;height:26px;border-radius:99px;background:#2a3b54;position:relative;transition:background .2s}
+.track::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#cfd8e6;transition:transform .2s}
+.sw[aria-checked=true] .track{background:var(--c,var(--B))}
+.sw[aria-checked=true] .track::after{transform:translateX(20px);background:#fff}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;background:#0e1828;border-radius:12px;padding:4px;margin-bottom:6px}
+.seg button{font:inherit;font-size:14px;min-height:42px;border:0;border-radius:9px;background:none;color:var(--mute);cursor:pointer;padding:0 4px}
+.seg button[aria-pressed=true]{background:#24395a;color:var(--ink);font-weight:600}
+.lab2{font-size:14px;color:var(--mute);margin:6px 0 4px}
+.readout{font-size:24px;font-weight:700;color:var(--M);font-variant-numeric:tabular-nums;white-space:nowrap;margin-top:4px}
+.small{font-size:13px;color:var(--mute);margin:4px 0 0}
+button:focus-visible,input:focus-visible{outline:2px solid var(--B);outline-offset:2px}
+.quiz{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 16px;align-items:start}
+.quiz h2{margin:0;font-size:18px;color:var(--ink)}
+.qtext{grid-column:1/-1;margin:0;color:#d4ddeb;max-width:70ch}
+.choices{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px}
+.choice{font:inherit;font-size:16px;font-weight:600;min-height:48px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:#0e1828;color:var(--ink);cursor:pointer}
+.choice.ok{border-color:var(--ok);color:var(--ok)}.choice.bad{border-color:var(--bad);color:var(--bad)}
+.choice:disabled{cursor:default}
+.fb{grid-column:1/-1;margin:0;min-height:1.5em}
+.fb.ok{color:var(--ok)}.fb.bad{color:var(--bad)}
+.qbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.score{font-size:14px;color:var(--mute);white-space:nowrap}
+.qbtn{font:inherit;font-size:15px;font-weight:600;min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--M);background:rgba(255,216,74,.12);color:var(--M);cursor:pointer}
+.qbtn.ghost{border-color:var(--line);color:var(--mute);background:none}
+.know{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:16px}
+.know h3{font-size:18px;margin:0 0 6px}
+.know p,.know li{color:#c6d1e2;margin:0 0 6px;max-width:68ch}
+.know ul{padding-left:18px;margin:0}
+.f{font-size:22px;font-weight:700;color:var(--M);margin:6px 0}
+b.i{color:var(--I)}b.b{color:var(--B)}
+@media(max-width:960px){.lab{grid-template-columns:minmax(0,1fr)}.fig{height:clamp(380px,62vh,620px)}}
+</style>
+</head>
+<body>
+<header class="band">
+  <div>
+    <p class="kick">Vật lí 11 · Từ trường · Quy tắc nắm tay phải</p>
+    <h1>Từ trường của dòng điện thẳng</h1>
+  </div>
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" aria-selected="true">Dòng điện thẳng</button>
+    <button class="tab" role="tab" aria-selected="false" disabled>Dòng điện tròn<span class="soon">Sắp có</span></button>
+    <button class="tab" role="tab" aria-selected="false" disabled>Ống dây<span class="soon">Sắp có</span></button>
+  </div>
+</header>
+
+<main class="band lab">
+  <div class="left">
+    <div class="fig" id="fig">
+      <canvas id="cv" aria-label="Mô phỏng từ trường quanh dòng điện thẳng"></canvas>
+      <div class="lbl lI big" id="lI">I</div>
+      <div class="lbl lI" id="lThumb">Ngón cái → chiều dòng điện I</div>
+      <div class="lbl lB" id="lCurl">4 ngón khum → chiều đường sức B</div>
+      <div class="lbl lM" id="lM">M</div>
+      <div class="sym" id="sym">⊙</div>
+      <div class="cap" id="cap"></div>
+      <div class="hud">
+        <div class="legend">
+          <span><i class="dot" style="background:var(--I)"></i>Dòng điện I</span>
+          <span><i class="dot" style="background:var(--B)"></i>Đường sức từ B</span>
+          <span><i class="dot" style="background:var(--M)"></i>Điểm M</span>
+          <span id="hint">Kéo để xoay · Cuộn để phóng to</span>
+        </div>
+        <button class="iconbtn" id="fs">Toàn màn hình</button>
+      </div>
+    </div>
+
+    <section class="card quiz" aria-live="polite">
+      <h2>Bài tập: xác định chiều cảm ứng từ</h2>
+      <div class="qbar"><span class="score" id="score">Đúng 0/0</span><button class="qbtn" id="qNew">Câu mới</button><button class="qbtn ghost" id="qExit" hidden>Thoát</button></div>
+      <p class="qtext" id="qText">Bấm “Câu mới”: đường sức và bàn tay sẽ được ẩn đi, học sinh dùng quy tắc nắm tay phải để chọn chiều B tại điểm M trên hình 2D. Chọn xong, mô phỏng hiện đáp án.</p>
+      <div class="choices" id="qChoices"></div>
+      <p class="fb" id="qFb"></p>
+    </section>
+  </div>
+
+  <aside class="side">
+    <section class="card">
+      <h2>Dòng điện</h2>
+      <div class="row"><span>Cường độ I</span><span class="val" id="iv">10 A</span></div>
+      <input type="range" id="I" min="1" max="20" step="1" value="10" aria-label="Cường độ dòng điện">
+      <button class="btn" id="rev">⇅ Đảo chiều dòng điện</button>
+      <p class="small" id="dirtxt">Chiều hiện tại: hướng lên ↑</p>
+    </section>
+    <section class="card">
+      <h2>Góc nhìn</h2>
+      <div class="seg" id="views">
+        <button data-v="3d" aria-pressed="true">3D</button>
+        <button data-v="top" aria-pressed="false">Từ trên xuống</button>
+        <button data-v="side" aria-pressed="false">Nhìn ngang</button>
+      </div>
+      <button class="iconbtn" id="reset" style="width:100%">Đặt lại góc nhìn</button>
+    </section>
+    <section class="card">
+      <h2>Đường sức từ</h2>
+      <button class="sw" role="switch" data-k="field" aria-checked="true">Hiện đường sức<span class="track"></span></button>
+      <p class="lab2">Số mặt phẳng</p>
+      <div class="seg" id="planes"><button data-n="1" aria-pressed="true">1 mặt</button><button data-n="3" aria-pressed="false">3 mặt</button><button data-n="5" aria-pressed="false">5 mặt</button></div>
+      <div class="row"><span>Vị trí mặt phẳng</span><span class="val" id="pyv">−1,5</span></div>
+      <input type="range" id="py" min="-3.5" max="3.5" step="0.1" value="-1.5" aria-label="Vị trí mặt phẳng đường sức">
+      <p class="lab2">Số đường sức mỗi mặt</p>
+      <div class="seg" id="lines"><button data-n="3" aria-pressed="false">3 đường</button><button data-n="5" aria-pressed="true">5 đường</button></div>
+      <button class="sw" role="switch" data-k="disc" aria-checked="true">Tô mờ mặt phẳng<span class="track"></span></button>
+    </section>
+    <section class="card">
+      <h2>Hiển thị</h2>
+      <button class="sw" role="switch" data-k="hand" aria-checked="false" style="--c:var(--I)">Nắm tay phải<span class="track"></span></button>
+      <button class="sw" role="switch" data-k="probe" aria-checked="true" style="--c:var(--M)">Điểm khảo sát M<span class="track"></span></button>
+      <button class="sw" role="switch" data-k="flow" aria-checked="true">Chuyển động<span class="track"></span></button>
+    </section>
+    <section class="card">
+      <h2>Cảm ứng từ tại M</h2>
+      <div class="row"><span>Khoảng cách r</span><span class="val" id="rv">4 cm</span></div>
+      <input type="range" id="r" min="1" max="10" step="0.5" value="4" aria-label="Khoảng cách từ M đến dây">
+      <div class="readout" id="Bv">5,00 × 10⁻⁵ T</div>
+      <p class="small">B = 2·10⁻⁷ · I / r (r tính bằng mét). M nằm trên mặt phẳng đường sức.</p>
+    </section>
+  </aside>
+</main>
+
+<section class="band know">
+  <div>
+    <h3>Quy tắc nắm tay phải</h3>
+    <p>Đặt bàn tay phải sao cho <b class="i">ngón cái</b> nằm dọc theo dây dẫn và chỉ theo <b class="i">chiều dòng điện</b>. Khi đó, <b class="b">bốn ngón tay khum lại</b> cho ta <b class="b">chiều của đường sức từ</b>.</p>
+  </div>
+  <div>
+    <h3>Đặc điểm đường sức từ</h3>
+    <ul>
+      <li>Là những đường tròn đồng tâm, nằm trong mặt phẳng vuông góc với dây dẫn, tâm nằm trên dây.</li>
+      <li>Càng gần dây, từ trường càng mạnh nên đường sức càng mau.</li>
+      <li>Nhìn ngang (dây nằm trong mặt phẳng hình): hai bên dây, B có chiều ngược nhau, một bên ⊙ đi ra, bên kia ⊗ đi vào.</li>
+    </ul>
+  </div>
+  <div>
+    <h3>Độ lớn cảm ứng từ</h3>
+    <p class="f">B = 2·10⁻⁷ · I / r</p>
+    <p>I: cường độ dòng điện (A); r: khoảng cách từ điểm khảo sát đến dây (m); B: cảm ứng từ (T). Vectơ B tại M tiếp tuyến với đường sức đi qua M.</p>
+  </div>
+</section>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+{
+const $ = s => document.querySelector(s);
+const fig = $('#fig'), cv = $('#cv');
+if (!window.THREE || !THREE.OrbitControls) {
+  fig.insertAdjacentHTML('beforeend', '<p style="position:absolute;inset:0;display:grid;place-items:center;padding:20px;text-align:center">Không tải được thư viện 3D. Hãy kiểm tra kết nối mạng rồi tải lại trang.</p>');
+} else {
+const S = { I: 10, dir: 1, field: true, disc: true, hand: false, probe: true, flow: !matchMedia('(prefers-reduced-motion: reduce)').matches,
+  view: '3d', r: 4, planes: 1, py: -1.5, lines: 5, grip: 0, reveal: true };
+document.querySelector('[data-k=flow]').setAttribute('aria-checked', S.flow);
+const V = (x, y, z) => new THREE.Vector3(x, y, z);
+const UP = V(0, 1, 0);
+const fmt = (n, d = 1) => (n < 0 ? '−' : '') + Math.abs(n).toFixed(d).replace('.', ',');
+
+const renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+const scene = new THREE.Scene();
+const pcam = new THREE.PerspectiveCamera(42, 1, 0.1, 100);
+pcam.position.set(5.6, 3.0, 7.6);
+const ocam = new THREE.OrthographicCamera(-5, 5, 5, -5, 0.1, 100);
+let cam = pcam;
+const controls = new THREE.OrbitControls(pcam, cv);
+controls.enableDamping = true; controls.target.set(0, 0.2, 0);
+controls.minDistance = 2.2; controls.maxDistance = 18; controls.enablePan = false;
+
+scene.add(new THREE.HemisphereLight(0xdbe8ff, 0x1a2233, 0.9));
+const sun = new THREE.DirectionalLight(0xffffff, 0.9); sun.position.set(4, 6, 6); scene.add(sun);
+const fill = new THREE.DirectionalLight(0xffe6d6, 0.45); fill.position.set(3, 1, -4); scene.add(fill);
+const rim = new THREE.DirectionalLight(0x7fdfff, 0.4); rim.position.set(-5, 2, -4); scene.add(rim);
+const grid = new THREE.PolarGridHelper(4.4, 16, 6, 64, 0x2a3f5a, 0x1b2a3d); grid.position.y = -4.5; scene.add(grid);
+
+function glow(color) { return new THREE.MeshStandardMaterial({ color, emissive: color, emissiveIntensity: 0.5, roughness: 0.4 }); }
+function arrow(len, color, r, head, mat) {
+  const g = new THREE.Group(), m = mat || glow(color);
+  const sh = new THREE.Mesh(new THREE.CylinderGeometry(r, r, len - head, 12), m); sh.position.y = (len - head) / 2;
+  const hd = new THREE.Mesh(new THREE.ConeGeometry(r * 2.7, head, 20), m); hd.position.y = len - head / 2;
+  g.add(sh, hd); return g;
+}
+/* ký hiệu ⊙ / ⊗ nằm trong mặt phẳng vuông góc với trục z (nhìn ngang) */
+function symbol(color, size, out, opacity = 1) {
+  const g = new THREE.Group();
+  const m = new THREE.MeshBasicMaterial({ color, transparent: true, opacity, depthTest: false });
+  g.add(new THREE.Mesh(new THREE.TorusGeometry(size, size * 0.13, 8, 48), m));
+  const inner = new THREE.Group(); g.add(inner);
+  g.userData = { m, size, inner, out: null };
+  setSymbol(g, out); return g;
+}
+function setSymbol(g, out) {
+  const { m, size, inner } = g.userData;
+  if (g.userData.out === out) return; g.userData.out = out;
+  inner.clear();
+  if (out) inner.add(new THREE.Mesh(new THREE.CircleGeometry(size * 0.3, 24), m));
+  else for (const a of [1, -1]) { const b = new THREE.Mesh(new THREE.PlaneGeometry(size * 1.45, size * 0.2), m); b.rotation.z = a * Math.PI / 4; inner.add(b); }
+}
+
+/* Dây dẫn và dòng điện */
+scene.add(new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 9, 32), new THREE.MeshStandardMaterial({ color: 0xc8783c, metalness: 0.7, roughness: 0.32 })));
+const beadMat = new THREE.MeshBasicMaterial({ color: 0xffb066 });
+const beads = Array.from({ length: 18 }, (_, i) => { const b = new THREE.Mesh(new THREE.SphereGeometry(0.115, 14, 10), beadMat); b.position.y = -4.4 + i * 0.5; scene.add(b); return b; });
+const iArrow = arrow(1.1, 0xff9a3c, 0.05, 0.34); iArrow.position.x = -0.42; scene.add(iArrow);
+
+/* Đường sức từ (theo mặt phẳng) */
+const fieldG = new THREE.Group(); scene.add(fieldG);
+const coneGeo = new THREE.ConeGeometry(0.08, 0.24, 16);
+let rings = [], flows = [], layers = [];
+function planeHeights() { return S.planes === 1 ? [S.py] : S.planes === 3 ? [-2.6, 0, 2.6] : [-2.8, -1.4, 0, 1.4, 2.8]; }
+function buildField() {
+  fieldG.clear(); rings = []; flows = []; layers = [];
+  const rs = S.lines === 3 ? [0.9, 1.7, 2.8] : [0.8, 1.25, 1.85, 2.6, 3.6];
+  planeHeights().forEach((y, li) => {
+    const lg = new THREE.Group(); lg.position.y = y; fieldG.add(lg); layers.push(lg);
+    const disc = new THREE.Mesh(new THREE.RingGeometry(0.16, 4.1, 72), new THREE.MeshBasicMaterial({ color: 0x4fd8ff, transparent: true, opacity: 0.07, side: THREE.DoubleSide, depthWrite: false }));
+    disc.rotation.x = -Math.PI / 2; disc.userData.disc = true; lg.add(disc);
+    rs.forEach((r, ri) => {
+      const base = 0.95 - ri * (S.lines === 3 ? 0.2 : 0.14);
+      const mat = new THREE.MeshBasicMaterial({ color: 0x4fd8ff, transparent: true, opacity: base });
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(r, 0.016, 6, 128), mat); ring.rotation.x = Math.PI / 2; lg.add(ring);
+      rings.push({ mat, base });
+      const n = ri < 2 ? 3 : 4;
+      for (let k = 0; k < n; k++) { const c = new THREE.Mesh(coneGeo, mat); lg.add(c); flows.push({ c, r, a: k / n * Math.PI * 2 + li * 0.5 }); }
+    });
+  });
+}
+function placeFlows() {
+  for (const f of flows) {
+    f.c.position.set(f.r * Math.cos(f.a), 0, -f.r * Math.sin(f.a));
+    f.c.quaternion.setFromUnitVectors(UP, V(-Math.sin(f.a), 0, -Math.cos(f.a)).multiplyScalar(S.dir));
+  }
+}
+
+/* Nhìn ngang: lưới ký hiệu ⊙ ⊗ hai bên dây */
+const sideG = new THREE.Group(); scene.add(sideG);
+const sideSyms = [];
+for (const x of [-3.2, -2.1, -1.1, 1.1, 2.1, 3.2]) for (const y of [-3.2, -1.6, 0, 1.6, 3.2]) {
+  const ax = Math.abs(x), g = symbol(0x4fd8ff, 0.2 * (0.7 + 0.45 * 1.1 / ax), true, 0.45 + 0.55 * 1.1 / ax);
+  g.position.set(x, y, 0.3); g.renderOrder = 2; sideG.add(g); sideSyms.push({ g, x, y });
+}
+
+/* ===== Bàn tay phải ===== */
+const handG = new THREE.Group(); handG.visible = false; scene.add(handG);
+const skin = new THREE.MeshStandardMaterial({ color: 0xf2b896, roughness: 0.6, emissive: 0x40200f, emissiveIntensity: 0.32 });
+const nailMat = new THREE.MeshStandardMaterial({ color: 0xffe4da, roughness: 0.22, emissive: 0x3a2018, emissiveIntensity: 0.2 });
+const blob = (x, y, z, sx, sy, sz, m = skin) => { const b = new THREE.Mesh(new THREE.SphereGeometry(1, 36, 26), m); b.position.set(x, y, z); b.scale.set(sx, sy, sz); handG.add(b); return b; };
+/* lòng bàn tay, mu bàn tay, gò cơ ngón cái, cổ tay */
+blob(0.52, 0.0, -0.06, 0.16, 0.52, 0.42);
+blob(0.6, 0.02, -0.12, 0.13, 0.5, 0.36);
+blob(0.44, 0.24, 0.17, 0.13, 0.24, 0.13);
+blob(0.84, -0.02, -0.08, 0.22, 0.31, 0.32);
+const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.27, 0.32, 1.5, 32), skin); arm.rotation.z = Math.PI / 2; arm.position.set(1.55, -0.02, -0.08); handG.add(arm);
+const sleeve = new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.41, 1.0, 32), new THREE.MeshStandardMaterial({ color: 0x35507a, roughness: 0.8 })); sleeve.rotation.z = Math.PI / 2; sleeve.position.set(2.65, -0.02, -0.08); handG.add(sleeve);
+const cuff = new THREE.Mesh(new THREE.TorusGeometry(0.385, 0.04, 10, 40), new THREE.MeshStandardMaterial({ color: 0x4a6a9c, roughness: 0.7 })); cuff.rotation.y = Math.PI / 2; cuff.position.set(2.15, -0.02, -0.08); handG.add(cuff);
+
+/* ống có bán kính thay đổi: thon dần, phồng nhẹ ở khớp */
+function taper(geo, curve, seg, rad, fn) {
+  const p = geo.attributes.position, c = new THREE.Vector3(), v = new THREE.Vector3();
+  for (let i = 0; i <= seg; i++) {
+    curve.getPointAt(i / seg, c); const f = fn(i / seg);
+    for (let j = 0; j <= rad; j++) { const k = i * (rad + 1) + j; v.fromBufferAttribute(p, k).sub(c).multiplyScalar(f).add(c); p.setXYZ(k, v.x, v.y, v.z); }
+  }
+  p.needsUpdate = true; geo.computeVertexNormals();
+}
+const bump = (t, at) => Math.exp(-(((t - at) / 0.045) ** 2));
+const fingerFn = t => 1 - 0.2 * t + 0.06 * bump(t, 0.4) + 0.05 * bump(t, 0.7);
+const R = 0.27, SEG = 72, RAD = 16;
+const fingers = [[0.33, 340, 0.088], [0.11, 338, 0.094], [-0.11, 332, 0.09], [-0.32, 318, 0.077]].map(([y, end, tr]) => {
+  const pts = [V(0.44, y, -0.33), V(0.3, y, -0.31)];
+  for (let a = 60; a < end; a += 14) { const r = a * Math.PI / 180; pts.push(V(R * Math.cos(r), y, -R * Math.sin(r))); }
+  const e = end * Math.PI / 180; pts.push(V(R * Math.cos(e), y, -R * Math.sin(e)));
+  const curve = new THREE.CatmullRomCurve3(pts);
+  const geo = new THREE.TubeGeometry(curve, SEG, tr, RAD, false);
+  taper(geo, curve, SEG, RAD, fingerFn);
+  handG.add(new THREE.Mesh(geo, skin));
+  const tip = new THREE.Mesh(new THREE.SphereGeometry(tr * fingerFn(1), 18, 14), skin); handG.add(tip);
+  const kn = new THREE.Mesh(new THREE.SphereGeometry(tr * 1.18, 18, 14), skin); kn.position.copy(pts[0]); handG.add(kn);
+  /* móng tay: mặt ngoài đầu ngón, hướng ra xa dây */
+  const c = curve.getPointAt(0.95), out = V(c.x, 0, c.z).normalize();
+  const ng = new THREE.SphereGeometry(1, 18, 12); ng.scale(tr * 0.85, tr * 0.68, tr * 0.22);
+  const nail = new THREE.Mesh(ng, nailMat); nail.position.copy(c).addScaledVector(out, tr * fingerFn(0.95) * 0.86);
+  nail.lookAt(nail.position.clone().add(out)); handG.add(nail);
+  return { curve, geo, tip, nail };
+});
+const thumbCurve = new THREE.CatmullRomCurve3([V(0.46, 0.3, 0.2), V(0.37, 0.62, 0.21), V(0.29, 1.0, 0.18), V(0.25, 1.35, 0.15), V(0.24, 1.58, 0.14)]);
+const thumbFn = t => 1.12 - 0.26 * t + 0.07 * bump(t, 0.55);
+const thumbGeo = new THREE.TubeGeometry(thumbCurve, 48, 0.1, RAD, false);
+taper(thumbGeo, thumbCurve, 48, RAD, thumbFn);
+handG.add(new THREE.Mesh(thumbGeo, skin));
+const thumbTip = new THREE.Mesh(new THREE.SphereGeometry(0.1 * thumbFn(1), 18, 14), skin); handG.add(thumbTip);
+const tOut = V(0.24, 0, 0.14).normalize(), tc = thumbCurve.getPointAt(0.93);
+const tng = new THREE.SphereGeometry(1, 18, 12); tng.scale(0.06, 0.085, 0.02);
+const thumbNail = new THREE.Mesh(tng, nailMat); thumbNail.position.copy(tc).addScaledVector(tOut, 0.078); thumbNail.lookAt(thumbNail.position.clone().add(tOut)); handG.add(thumbNail);
+const tArrow = arrow(1.15, 0xff9a3c, 0.04, 0.28); tArrow.position.set(0.62, 0.7, 0.45); handG.add(tArrow);
+const curlG = new THREE.Group(); curlG.position.y = -0.74; handG.add(curlG);
+const cMat = glow(0x4fd8ff);
+const a0 = 70 * Math.PI / 180, arc = 250 * Math.PI / 180, a1 = a0 + arc, CR = 0.6;
+const torG = new THREE.Group(); torG.rotation.y = a0; curlG.add(torG);
+const tor = new THREE.Mesh(new THREE.TorusGeometry(CR, 0.035, 8, 72, arc), cMat); tor.rotation.x = -Math.PI / 2; torG.add(tor);
+const curlHead = new THREE.Mesh(new THREE.ConeGeometry(0.1, 0.28, 20), cMat);
+curlHead.position.set(CR * Math.cos(a1), 0, -CR * Math.sin(a1));
+curlHead.quaternion.setFromUnitVectors(UP, V(-Math.sin(a1), 0, -Math.cos(a1)));
+curlG.add(curlHead);
+
+/* Điểm khảo sát M (nằm trên mặt phẳng đường sức) */
+const probeG = new THREE.Group(); scene.add(probeG);
+function probeY() { return S.planes === 1 ? S.py : S.planes === 3 ? 2.6 : 1.4; }
+function buildProbe() {
+  probeG.clear(); probeG.position.y = probeY();
+  const rS = S.r * 0.37;
+  const dot = new THREE.Mesh(new THREE.SphereGeometry(0.09, 18, 12), new THREE.MeshBasicMaterial({ color: 0xffd84a })); dot.position.set(0, 0, rS);
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(rS, 0.012, 6, 128), new THREE.MeshBasicMaterial({ color: 0xffd84a, transparent: true, opacity: 0.55 })); ring.rotation.x = Math.PI / 2;
+  const a = arrow(Math.min(2.2, 0.35 + 3.2 * S.I / (S.r * 10)), 0xffd84a, 0.035, 0.24); a.position.set(0, 0, rS); a.rotation.z = -Math.PI / 2 * S.dir;
+  probeG.add(dot, ring, a);
+}
+const sup = n => String(n).replace(/[-0-9]/g, c => '⁻⁰¹²³⁴⁵⁶⁷⁸⁹'['-0123456789'.indexOf(c)]);
+function fmtB(B) { const e = Math.floor(Math.log10(B)); return (B / 10 ** e).toFixed(2).replace('.', ',') + ' × 10' + sup(e) + ' T'; }
+
+/* Bài tập */
+const quizG = new THREE.Group(); quizG.renderOrder = 5; scene.add(quizG);
+let Q = null; const score = { ok: 0, n: 0 };
+const markerMat = new THREE.MeshBasicMaterial({ color: 0xffd84a, depthTest: false });
+
+/* Camera */
+const VIEWS = { def: [V(5.6, 3.0, 7.6), V(0, 0.2, 0)], hand: [V(2.7, 1.7, 3.6), V(0.25, 0.4, 0)] };
+let tw = null;
+function fly(name) { const [p, t] = VIEWS[name]; tw = { p0: pcam.position.clone(), t0: controls.target.clone(), p1: p, t1: t, s: performance.now() }; }
+function fitOrtho() {
+  const a = fig.clientWidth / fig.clientHeight, need = S.view === 'top' ? 4.4 : 4.9;
+  const h = Math.max(need, 4.3 / a);
+  ocam.left = -h * a; ocam.right = h * a; ocam.top = h; ocam.bottom = -h; ocam.updateProjectionMatrix();
+}
+function placeOrtho() {
+  if (S.view === 'top') { ocam.position.set(0, 20, 0); ocam.up.set(0, 0, -1); }
+  else { ocam.position.set(0, 0.2, 20); ocam.up.set(0, 1, 0); }
+  ocam.lookAt(0, S.view === 'top' ? 0 : 0.2, 0); fitOrtho();
+}
+function homeView() { if (S.view === '3d') fly(S.hand && S.reveal ? 'hand' : 'def'); else placeOrtho(); }
+function setView(v) {
+  if (Q && Q.type !== v) exitQ();
+  S.view = v; cam = v === '3d' ? pcam : ocam; controls.enabled = v === '3d';
+  document.querySelectorAll('#views button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === v));
+  $('#hint').textContent = v === '3d' ? 'Kéo để xoay · Cuộn để phóng to' : 'Hình 2D cố định, dùng để làm bài tập';
+  sync(); homeView();
+}
+
+/* Cập nhật */
+function sync() {
+  const rev = S.reveal;
+  fieldG.visible = S.field && rev && S.view !== 'side';
+  layers.forEach(l => { l.visible = !(S.hand && rev && S.planes > 1 && Math.abs(l.position.y) < 1); l.children.forEach(c => { if (c.userData.disc) c.visible = S.disc && S.view === '3d'; }); });
+  sideG.visible = S.field && rev && S.view === 'side';
+  sideSyms.forEach(s => { setSymbol(s.g, -S.dir * s.x > 0); s.g.visible = !(S.hand && Math.abs(s.y) < 0.9 && s.x > 0); });
+  probeG.visible = S.probe && rev && !Q && S.view !== 'side';
+  iArrow.rotation.z = S.dir > 0 ? 0 : Math.PI; iArrow.position.y = S.dir > 0 ? 3.2 : 4.3;
+  handG.rotation.x = S.dir > 0 ? 0 : Math.PI;
+  const k = 0.45 + 0.55 * S.I / 20; rings.forEach(r => r.mat.opacity = r.base * k);
+  $('#iv').textContent = S.I + ' A';
+  $('#rv').textContent = String(S.r).replace('.', ',') + ' cm';
+  $('#pyv').textContent = fmt(S.py);
+  $('#py').disabled = S.planes !== 1;
+  $('#Bv').textContent = fmtB(2e-7 * S.I / (S.r / 100));
+  $('#dirtxt').textContent = 'Chiều hiện tại: ' + (S.dir > 0 ? 'hướng lên ↑' : 'hướng xuống ↓');
+  $('#sym').textContent = S.dir > 0 ? '⊙' : '⊗';
+  const cap = $('#cap');
+  cap.style.display = S.view === '3d' ? 'none' : 'block';
+  cap.textContent = S.view === 'top'
+    ? 'Từ trên xuống: dòng điện ' + (S.dir > 0 ? '⊙ đi ra khỏi' : '⊗ đi vào') + ' mặt phẳng hình, đường sức là các đường tròn đồng tâm ' + (S.dir > 0 ? 'ngược' : 'cùng') + ' chiều kim đồng hồ.'
+    : 'Nhìn ngang: dây nằm trong mặt phẳng hình, dòng điện hướng ' + (S.dir > 0 ? 'lên' : 'xuống') + '. ⊙ là B hướng ra, ⊗ là B hướng vào mặt phẳng hình.';
+  placeFlows(); buildProbe();
+}
+function setSeg(id, attr, val) { document.querySelectorAll(id + ' button').forEach(b => b.setAttribute('aria-pressed', +b.dataset[attr] === val)); }
+document.querySelectorAll('.sw').forEach(b => b.addEventListener('click', () => {
+  const k = b.dataset.k; S[k] = !S[k]; b.setAttribute('aria-checked', S[k]);
+  sync(); if (k === 'hand' && S.view === '3d') homeView();
+}));
+document.querySelectorAll('#views button').forEach(b => b.addEventListener('click', () => setView(b.dataset.v)));
+document.querySelectorAll('#planes button').forEach(b => b.addEventListener('click', () => { S.planes = +b.dataset.n; setSeg('#planes', 'n', S.planes); buildField(); sync(); }));
+document.querySelectorAll('#lines button').forEach(b => b.addEventListener('click', () => { S.lines = +b.dataset.n; setSeg('#lines', 'n', S.lines); buildField(); sync(); }));
+$('#py').addEventListener('input', e => { S.py = +e.target.value; if (layers[0]) layers[0].position.y = S.py; sync(); });
+$('#I').addEventListener('input', e => { S.I = +e.target.value; sync(); });
+$('#r').addEventListener('input', e => { S.r = +e.target.value; sync(); });
+$('#rev').addEventListener('click', () => { if (Q && !Q.done) return; S.dir *= -1; sync(); });
+$('#reset').addEventListener('click', homeView);
+$('#fs').addEventListener('click', () => { try { const p = document.fullscreenElement ? document.exitFullscreen() : fig.requestFullscreen(); if (p && p.catch) p.catch(() => {}); } catch (e) {} });
+
+/* ===== Bài tập ===== */
+const CH = {
+  side: [['out', '⊙ Hướng ra khỏi mặt phẳng'], ['in', '⊗ Hướng vào mặt phẳng']],
+  top: [['up', '↑ Lên'], ['down', '↓ Xuống'], ['left', '← Sang trái'], ['right', '→ Sang phải']]
+};
+const NAME = { out: '⊙ hướng ra', in: '⊗ hướng vào', up: '↑ lên', down: '↓ xuống', left: '← sang trái', right: '→ sang phải' };
+function newQ() {
+  const type = S.view === '3d' ? (Math.random() < 0.5 ? 'side' : 'top') : S.view;
+  Q = null; if (S.view !== type) setView(type);
+  const dir = Math.random() < 0.5 ? 1 : -1; S.dir = dir;
+  if (type === 'side') {
+    const sx = Math.random() < 0.5 ? -1 : 1, x = sx * (1.2 + Math.random() * 2), y = -2.6 + Math.random() * 5.2;
+    Q = { type, pos: V(x, y, 0.5), ans: -dir * x > 0 ? 'out' : 'in',
+      text: 'Dòng điện chạy hướng ' + (dir > 0 ? 'lên' : 'xuống') + ' trong mặt phẳng hình. Điểm M nằm bên ' + (sx > 0 ? 'phải' : 'trái') + ' dây. Cảm ứng từ B tại M có chiều nào?' };
+  } else {
+    const opts = [['phải', V(1, 0, 0)], ['trái', V(-1, 0, 0)], ['trên', V(0, 0, -1)], ['dưới', V(0, 0, 1)]];
+    const [where, rv] = opts[Math.floor(Math.random() * 4)];
+    const B = UP.clone().multiplyScalar(dir).cross(rv), sx = B.x, sy = -B.z;
+    Q = { type, pos: rv.clone().multiplyScalar(2.2).setY(4.8), Bw: B, ans: sx > 0.5 ? 'right' : sx < -0.5 ? 'left' : sy > 0 ? 'up' : 'down',
+      text: 'Dòng điện ' + (dir > 0 ? '⊙ đi ra khỏi' : '⊗ đi vào') + ' mặt phẳng hình. Điểm M nằm phía ' + where + ' dây. Vectơ cảm ứng từ B tại M hướng nào?' };
+  }
+  Q.done = false; S.reveal = false;
+  quizG.clear();
+  quizG.add(Object.assign(new THREE.Mesh(new THREE.SphereGeometry(0.13, 20, 14), markerMat), { renderOrder: 6 }));
+  quizG.position.copy(Q.pos);
+  $('#qText').textContent = Q.text; $('#qFb').textContent = ''; $('#qFb').className = 'fb';
+  $('#qChoices').innerHTML = CH[type].map(([k, t]) => '<button class="choice" data-a="' + k + '">' + t + '</button>').join('');
+  document.querySelectorAll('.choice').forEach(b => b.addEventListener('click', () => answer(b)));
+  $('#qExit').hidden = false; $('#lM').textContent = 'M ?';
+  sync();
+}
+function answer(btn) {
+  if (!Q || Q.done) return;
+  Q.done = true; const ok = btn.dataset.a === Q.ans; score.n++; if (ok) score.ok++;
+  document.querySelectorAll('.choice').forEach(b => { b.disabled = true; if (b.dataset.a === Q.ans) b.classList.add('ok'); else if (b === btn) b.classList.add('bad'); });
+  $('#score').textContent = 'Đúng ' + score.ok + '/' + score.n;
+  const fb = $('#qFb'); fb.className = 'fb ' + (ok ? 'ok' : 'bad');
+  fb.textContent = (ok ? 'Chính xác! ' : 'Chưa đúng. Đáp án: B tại M ' + NAME[Q.ans] + '. ') + 'Ngón cái chỉ chiều dòng điện, bốn ngón khum lại cho chiều đường sức đi qua M.';
+  if (Q.type === 'side') { const s = symbol(0xffd84a, 0.3, Q.ans === 'out'); s.renderOrder = 6; quizG.add(s); }
+  else { const a = arrow(1.1, 0xffd84a, 0.05, 0.3, new THREE.MeshBasicMaterial({ color: 0xffd84a, depthTest: false })); a.quaternion.setFromUnitVectors(UP, Q.Bw.clone().normalize()); a.traverse(o => o.renderOrder = 6); quizG.add(a); }
+  $('#lM').textContent = 'M';
+  S.reveal = true; sync();
+}
+function exitQ() {
+  Q = null; S.reveal = true; quizG.clear();
+  $('#qChoices').innerHTML = ''; $('#qFb').textContent = ''; $('#qExit').hidden = true; $('#lM').textContent = 'M';
+  $('#qText').textContent = 'Bấm “Câu mới” để làm tiếp. Câu hỏi dùng góc nhìn 2D đang chọn (từ trên xuống hoặc nhìn ngang).';
+  sync();
+}
+$('#qNew').addEventListener('click', newQ);
+$('#qExit').addEventListener('click', exitQ);
+
+const ro = new ResizeObserver(() => { const w = fig.clientWidth, h = fig.clientHeight; renderer.setSize(w, h, false); pcam.aspect = w / h; pcam.updateProjectionMatrix(); fitOrtho(); });
+ro.observe(fig);
+
+/* Nhãn chữ */
+const L = { I: $('#lI'), th: $('#lThumb'), cu: $('#lCurl'), M: $('#lM'), sym: $('#sym') };
+function pin(el, v, show, dx = 0, dy = 0) {
+  if (!show) { el.style.display = 'none'; return; }
+  const p = v.clone().project(cam);
+  if (p.z > 1 || p.z < -1) { el.style.display = 'none'; return; }
+  el.style.display = el === L.sym ? 'grid' : 'block';
+  el.style.left = ((p.x + 1) / 2 * fig.clientWidth + dx) + 'px';
+  el.style.top = ((1 - p.y) / 2 * fig.clientHeight + dy) + 'px';
+}
+
+const clock = new THREE.Clock();
+function loop() {
+  const dt = Math.min(clock.getDelta(), 0.05);
+  if (tw) {
+    const k = Math.min(1, (performance.now() - tw.s) / 900), e = k < 0.5 ? 2 * k * k : 1 - (-2 * k + 2) ** 2 / 2;
+    pcam.position.lerpVectors(tw.p0, tw.p1, e); controls.target.lerpVectors(tw.t0, tw.t1, e);
+    if (k === 1) tw = null;
+  }
+  if (S.view === '3d') controls.update();
+  if (S.flow) {
+    for (const f of flows) f.a += dt * S.dir * (S.I / 10) / (f.r * f.r);
+    placeFlows();
+    for (const b of beads) { b.position.y += dt * S.dir * 1.3 * (S.I / 10); if (b.position.y > 4.45) b.position.y -= 9; if (b.position.y < -4.45) b.position.y += 9; }
+  }
+  const target = S.hand && S.reveal ? 1 : 0;
+  S.grip += Math.sign(target - S.grip) * Math.min(Math.abs(target - S.grip), dt * 1.25);
+  handG.visible = S.grip > 0.001;
+  if (handG.visible) {
+    fingers.forEach((f, i) => {
+      const t = Math.max(0, Math.min(1, (S.grip - i * 0.05) / 0.82));
+      f.geo.setDrawRange(0, Math.floor(t * SEG) * RAD * 6);
+      f.tip.visible = t > 0.02; if (f.tip.visible) f.tip.position.copy(f.curve.getPointAt(t));
+      f.nail.visible = t > 0.97;
+    });
+    const tt = Math.max(0, Math.min(1, (S.grip - 0.1) / 0.8));
+    thumbGeo.setDrawRange(0, Math.floor(tt * 48) * RAD * 6);
+    thumbTip.visible = tt > 0.02; if (thumbTip.visible) thumbTip.position.copy(thumbCurve.getPointAt(tt));
+    thumbNail.visible = tt > 0.96;
+    tArrow.visible = curlG.visible = S.grip > 0.97;
+  }
+  renderer.render(scene, cam);
+  const done = S.grip > 0.97;
+  pin(L.I, V(-0.42, S.dir > 0 ? 4.55 : 2.95, 0), S.view !== 'top' && !done);
+  pin(L.th, handG.localToWorld(V(0.62, 1.9, 0.45)), done && S.view !== 'top');
+  pin(L.cu, handG.localToWorld(curlHead.position.clone().add(V(0, -0.74, 0))), done, 0, 30);
+  pin(L.M, Q ? Q.pos : probeG.localToWorld(V(0, 0, S.r * 0.37)), Q ? true : probeG.visible, -24, -22);
+  pin(L.sym, V(0, 4.5, 0), S.view === 'top');
+  requestAnimationFrame(loop);
+}
+buildField(); sync(); loop();
+}
+}
+</script>
+</body>
+</html>
